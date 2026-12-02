@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ecoscan.dominio.entidades import CodigoQR, Producto
+from ecoscan.dominio.entidades import CategoriaResiduo, CodigoQR, Producto
 from ecoscan.dominio.excepciones import ConflictoDatos, DatosInvalidos, EntidadNoEncontrada
 from ecoscan.puertos.repositorios import ICategoriaRepository, IProductoRepository
 
@@ -32,6 +32,17 @@ class ServicioProductos:
         if producto is None:
             raise EntidadNoEncontrada(f"No existe el producto {productoId}")
         return producto
+
+    def listarProductos(self, busqueda: str | None = None) -> list[Producto]:
+        """Catálogo para el panel; la búsqueda filtra por parte del nombre o por el código QR exacto."""
+        productos = self.repositorio.obtenerTodos()
+        texto = (busqueda or "").strip().lower()
+        if not texto:
+            return productos
+        return [p for p in productos if texto in p.nombre.lower() or p.codigoQR.codigo.lower() == texto]
+
+    def listarCategorias(self) -> list[CategoriaResiduo]:
+        return self.repositorioCategorias.obtenerTodas()
 
     def registrarProducto(self, datos: DatosProducto) -> Producto:
         codigo = CodigoQR(datos.codigoQR.strip())

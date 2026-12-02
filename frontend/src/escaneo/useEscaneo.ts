@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ErrorAPI, type EscaneoEntrada, type FichaResiduo } from '../api/ClienteAPI'
+import { useSaldo } from '../perfil/saldo'
 import { useSesion } from '../sesion/contexto'
 
 export type EstadoEscaneo =
@@ -16,6 +17,7 @@ export type EstadoEscaneo =
  */
 export function useEscaneo() {
   const { cliente } = useSesion()
+  const { refrescar: refrescarSaldo } = useSaldo()
   const [estado, setEstado] = useState<EstadoEscaneo>({ tipo: 'listo' })
   const [ultimo, setUltimo] = useState<EscaneoEntrada | null>(null)
 
@@ -26,6 +28,7 @@ export function useEscaneo() {
       const resultado = await cliente.escanear(cuerpo)
       if (resultado.estado === 'IDENTIFICADO' && resultado.ficha) {
         setEstado({ tipo: 'ficha', ficha: resultado.ficha, puntosOtorgados: resultado.puntosOtorgados })
+        if (resultado.puntosOtorgados > 0) refrescarSaldo()
       } else if (resultado.estado === 'NO_REGISTRADO') {
         setEstado({ tipo: 'noRegistrado', mensaje: resultado.mensaje })
       } else {
@@ -35,7 +38,7 @@ export function useEscaneo() {
       if (error instanceof ErrorAPI && error.estado === 0) setEstado({ tipo: 'sinRed', mensaje: error.message })
       else setEstado({ tipo: 'error', mensaje: error instanceof Error ? error.message : 'No se pudo registrar el escaneo.' })
     }
-  }, [cliente])
+  }, [cliente, refrescarSaldo])
 
   const escanear = useCallback((codigo: string) => {
     const codigoLeido = codigo.trim()

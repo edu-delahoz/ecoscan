@@ -239,3 +239,23 @@ def test_migraciones_coinciden_con_los_modelos(repos, urlBD):
         diferencias = compare_metadata(MigrationContext.configure(conexion), Base.metadata)
     motor.dispose()
     assert diferencias == []
+
+
+# ---------- Métodos del panel de administrador (S8) ----------
+
+def test_producto_obtener_todos_en_orden_de_creacion(repos):
+    assert repos.productos.obtenerTodos() == []
+    categoria = _categoria(repos)
+    botella, lata = _producto(repos, "QR-100", categoria), _producto(repos, "QR-200", categoria)
+    assert repos.productos.obtenerTodos() == [botella, lata]
+
+
+def test_punto_actualizar_persiste_datos_ubicacion_y_categorias(repos):
+    aprovechables, organicos = _categoria(repos, "Aprovechables"), _categoria(repos, "Orgánicos")
+    punto = repos.puntosReciclaje.guardar(PuntoReciclaje(
+        0, "Punto Limpio Laureles", "Circular 1 # 70-10", Ubicacion(6.2455, -75.59), "L-S 8:00-18:00",
+        [aprovechables.id]))
+    punto.nombre, punto.ubicacion, punto.categoriasAceptadas = "Punto Laureles", Ubicacion(6.25, -75.6), [aprovechables.id, organicos.id]
+    repos.puntosReciclaje.actualizar(punto)
+    assert repos.puntosReciclaje.buscarPorId(punto.id) == punto
+    assert repos.puntosReciclaje.obtenerTodos() == [punto]

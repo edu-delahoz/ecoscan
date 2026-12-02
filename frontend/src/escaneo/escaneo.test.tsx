@@ -33,7 +33,8 @@ function simularAPI(respuestas: Record<string, Respuesta[]>) {
   vi.stubGlobal('fetch', vi.fn(async (entrada: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(entrada))
     const clave = `${init?.method ?? 'GET'} ${url.pathname.replace('/api/v1', '')}`
-    llamadas.push({ clave, url, cuerpo: init?.body ? JSON.parse(String(init.body)) : null })
+    // La cabecera pide el saldo por su cuenta: solo se registran las llamadas que la prueba simula.
+    if (clave in respuestas) llamadas.push({ clave, url, cuerpo: init?.body ? JSON.parse(String(init.body)) : null })
     const siguiente = respuestas[clave]?.shift()
     if (siguiente === undefined) throw new Error(`Llamada no esperada: ${clave}`)
     if (siguiente instanceof Error) throw siguiente

@@ -64,3 +64,12 @@ class PuntoReciclajeEntrada(BaseModel):
     longitud: float = Field(ge=-180, le=180)
     horariosAtencion: str = Texto
     categoriasAceptadas: list[int] = Field(default_factory=list)
+
+
+class PuntoReciclajeActualizacion(BaseModel):
+    nombre: str | None = Field(None, min_length=1, max_length=200)
+    direccion: str | None = Field(None, min_length=1, max_length=200)
+    latitud: float | None = Field(None, ge=-90, le=90)
+    longitud: float | None = Field(None, ge=-180, le=180)
+    horariosAtencion: str | None = Field(None, min_length=1, max_length=200)
+    categoriasAceptadas: list[int] | None = None

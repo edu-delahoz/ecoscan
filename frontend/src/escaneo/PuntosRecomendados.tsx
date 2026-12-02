@@ -1,25 +1,7 @@
 import { useState } from 'react'
 import type { PuntoReciclaje } from '../api/ClienteAPI'
+import { formatoKm, obtenerUbicacion } from '../mapa/ubicacion'
 import { useSesion } from '../sesion/contexto'
-
-/** Centro de Medellín: se usa cuando no hay permiso de ubicación. */
-const CENTRO_MEDELLIN = { latitud: 6.2442, longitud: -75.5812 }
-
-type Ubicacion = { latitud: number; longitud: number; aproximada: boolean }
-
-function obtenerUbicacion(): Promise<Ubicacion> {
-  const respaldo = { ...CENTRO_MEDELLIN, aproximada: true }
-  return new Promise((resolver) => {
-    if (!navigator.geolocation) return resolver(respaldo)
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolver({ latitud: coords.latitude, longitud: coords.longitude, aproximada: false }),
-      () => resolver(respaldo),
-      { timeout: 10000, maximumAge: 60000 },
-    )
-  })
-}
-
-const formatoKm = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 
 /** Puntos de reciclaje cercanos que aceptan la categoría del producto escaneado. */
 export function PuntosRecomendados({ productoId }: { productoId: number }) {

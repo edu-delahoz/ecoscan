@@ -194,3 +194,41 @@ def test_admin_registra_punto_de_reciclaje(cliente, cabecerasAdmin):
         "nombre": "Punto Limpio Envigado", "direccion": "Cra 43A # 38 Sur", "latitud": 6.17,
         "longitud": -75.58, "horariosAtencion": "L-V 8:00-17:00", "categoriasAceptadas": [1]})
     assert r.status_code == 201
+
+
+# --- Panel de administrador (S8) ---
+
+def test_listar_categorias_es_publico(cliente):
+    r = cliente.get(f"{API}/categorias")
+    assert r.status_code == 200
+    categorias = r.json()
+    assert categorias and {"id", "nombre", "descripcion", "colorCaneca", "condicion"} <= set(categorias[0])
+
+
+def test_admin_lista_productos_con_busqueda(cliente, cabecerasAdmin):
+    todos = cliente.get(f"{API}/admin/productos", headers=cabecerasAdmin)
+    assert todos.status_code == 200 and len(todos.json()) >= 2
+    assert {"id", "nombre", "categoriaId", "codigoQR"} <= set(todos.json()[0])
+    primero = todos.json()[0]
+    porNombre = cliente.get(f"{API}/admin/productos", headers=cabecerasAdmin,
+                            params={"busqueda": primero["nombre"][:5].upper()}).json()
+    assert primero in porNombre
+    porCodigo = cliente.get(f"{API}/admin/productos", headers=cabecerasAdmin,
+                            params={"busqueda": primero["codigoQR"]}).json()
+    assert porCodigo == [primero]
+    assert cliente.get(f"{API}/admin/productos", headers=cabecerasAdmin, params={"busqueda": "zzz-nada"}).json() == []
+
+
+def test_admin_edita_punto_de_reciclaje(cliente, cabecerasAdmin):
+    punto = cliente.get(f"{API}/puntos-reciclaje").json()[0]
+    r = cliente.put(f"{API}/admin/puntos-reciclaje/{punto['id']}", headers=cabecerasAdmin,
+                    json={"nombre": "Punto renombrado", "latitud": 6.3, "categoriasAceptadas": [1, 2]})
+    assert r.status_code == 200, r.text
+    esperado = {**punto, "nombre": "Punto renombrado", "latitud": 6.3, "categoriasAceptadas": [1, 2]}
+    assert r.json() == esperado
+    assert cliente.get(f"{API}/puntos-reciclaje/{punto['id']}").json() == esperado
+
+    assert cliente.put(f"{API}/admin/puntos-reciclaje/9999", headers=cabecerasAdmin,
+                       json={"nombre": "X"}).status_code == 404
+    assert cliente.put(f"{API}/admin/puntos-reciclaje/{punto['id']}", headers=cabecerasAdmin,
+                       json={"latitud": 120}).status_code == 422

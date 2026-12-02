@@ -52,6 +52,9 @@ class IProductoRepository(ABC):
     def buscarPorId(self, productoId: int) -> Producto | None: ...
 
     @abstractmethod
+    def obtenerTodos(self) -> list[Producto]: ...
+
+    @abstractmethod
     def actualizar(self, producto: Producto) -> Producto: ...
 
 
@@ -97,3 +100,6 @@ class IPuntoReciclajeRepository(ABC):
 
     @abstractmethod
     def buscarPorId(self, puntoId: int) -> PuntoReciclaje | None: ...
+
+    @abstractmethod
+    def actualizar(self, punto: PuntoReciclaje) -> PuntoReciclaje: ...

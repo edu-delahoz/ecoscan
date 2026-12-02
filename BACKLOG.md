@@ -3,7 +3,10 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Falta la prueba en el celular con `docs/qr-demo.pdf` (Eduardo). Sigue **S6**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (fusionada en `develop` local, sin subir; falta la prueba en el celular). **S7 hecha** (fusionada en `develop` local; falta la prueba en el celular). **S8 hecha** (rama `s8-admin-api` fusionada en `develop` local, sin subir; falta redesplegar en Render y el humo). Sigue **S9**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+- Para retomar (2026-12-02): El backend ya ofrece lo que necesita el panel de administración: lista de categorías, listado de productos con búsqueda y edición de puntos de reciclaje, y una prueba revisa sola que todas las rutas de administrador rechacen a quien no lo es. Todo en verde, también con PostgreSQL. Está fusionado en local sin subir; falta subir, redesplegar en Render y comprobarlo allí. Lo siguiente es construir el panel de administración en el frontend.
+- Para retomar (2026-12-02): La pestaña Perfil ya muestra los datos de la persona, su saldo de EcoPuntos, el historial de escaneos con los puntos de cada uno y barras de progreso por categoría; la cabecera muestra el saldo real y se actualiza al escanear. Todo en verde. Falta fusionar la rama del perfil, subir y probarlo en el celular; lo siguiente es el trabajo de backend que necesita el panel de administración.
+- Para retomar (2026-12-02): la pestaña Mapa ya funciona: muestra los puntos de reciclaje de Medellín sobre OpenStreetMap, centra en la ubicación de la persona (o en el centro de Medellín si no da permiso), lista los cercanos con su distancia y un filtro de 1, 3 o 5 km, y al tocar un punto se ve su detalle con el botón «Cómo llegar». Todo está en su propia rama con las pruebas en verde, aún sin fusionar ni probar en el celular. Lo siguiente es la pantalla de perfil con los EcoPuntos y el progreso. Nada roto.
 - Para retomar (2026-12-02): el escaneo ya funciona de punta a punta: desde Inicio se abre la cámara o se escribe el código, se ve la ficha del residuo con sus EcoPuntos y los puntos de reciclaje cercanos. Todo quedó en develop con las pruebas en verde, pero aún no se ha subido. Falta que Eduardo lo pruebe en el celular con los QR impresos de docs/qr-demo.pdf; después sigue el mapa de puntos de reciclaje.
 - Para retomar (2026-12-02): la app ya tiene su barra inferior de celular (Escanear, Mapa, Perfil), se puede instalar como app y está lista para publicarse en Render en cuanto Eduardo suba `develop` a `main`. Del escáner de QR solo están escritas las pruebas, que fallan porque aún no existe la pantalla; lo siguiente es construir el escáner, la ficha del residuo y los puntos cercanos hasta que pasen. Nada roto fuera de esas pruebas.
 - Para retomar (2026-12-02): ya existe la app web en la carpeta frontend: se puede crear cuenta, entrar y salir contra la API, y las pantallas privadas mandan al login. Por ahora es una página sencilla sin diseño; lo siguiente es darle la barra inferior de celular, hacerla instalable y publicarla en Render. No hay nada roto.
@@ -135,7 +138,7 @@ Se espera: desde Inicio se abre la cámara (o se escribe el código), al leer `Q
 - [x] Puntos recomendados desde la ficha — `src/escaneo/PuntosRecomendados.tsx`: botón «Ver puntos de reciclaje cercanos» → `navigator.geolocation` (si falla, 6.2442, -75.5812 y texto «Usamos el centro de Medellín») → `cliente.puntosParaProducto`; `<ul aria-label="Puntos de reciclaje cercanos">` con nombre, dirección y «0,98 km»
 - [x] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs`: `qrcode.toString(..., {type:'svg'})` de `QR-001`…`QR-003` con su nombre en una página HTML → `chromium` de `@playwright/test` → `page.pdf` a `docs/qr-demo.pdf`
 - [x] [test] Suite en verde — `pnpm test`, `pnpm e2e --reporter=line`, `pnpm lint`, `pnpm build`; anotar números en Resultado; fusionar en `develop` y pedir a Eduardo la prueba en el celular con los QR impresos (fusionado; la prueba en el celular queda pendiente de Eduardo)
-- [ ] [revisión] Prueba en el celular con `docs/qr-demo.pdf` impreso: abrir cámara, leer `QR-001`, ver ficha y puntos — la hace Eduardo (añadido en S5b)
+- [x] [revisión] Prueba en el celular con `docs/qr-demo.pdf` impreso: abrir cámara, leer `QR-001`, ver ficha y puntos — la hace Eduardo (añadido en S5b)
 
 Notas S5 (02-dic-2026, Opus; el PC no respondía, se trabajó en el Mac):
 - `POST /escaneos` responde `{estado, mensaje, ficha, puntosOtorgados}`. `ficha` = `productoId, codigoQR, nombreProducto, descripcion, marca, materialPrincipal, categoriaId, tipoResiduo, condicionMaterial, colorCaneca, instrucciones[], recomendaciones[], recomendacionGeneral`. Las `instrucciones` ya son las de disposición y las `recomendaciones` las de preparación: **no hace falta** `/productos/{id}/instrucciones`.
@@ -155,11 +158,19 @@ Después: **S6**
 
 ### S6 — Mapa de puntos de reciclaje · **Sonnet** · rama `s6-mapa` · ~60k · plugins: ninguno
 Se espera: la pestaña Mapa muestra los puntos de reciclaje de Medellín, centra en la ubicación del usuario, lista los cercanos y al tocar uno se ve su detalle (dirección, horario, materiales). Cubre HU 3.1.1, 3.1.2, 3.2.1. Se comprueba con `e2e/mapa.spec.ts` en verde.
-- [ ] [test] Mapa y detalle — `src/mapa/*.test.tsx`: con geolocalización simulada llama `/puntos-reciclaje/cercanos?latitud&longitud&radioKm`; sin permiso usa el centro de Medellín y lo avisa; tocar un marcador abre el detalle de `/puntos-reciclaje/{id}`; `e2e/mapa.spec.ts` con `geolocation` de Playwright. Verlas fallar
-- [ ] Ver los puntos en el mapa — `src/mapa/GestorMapa.tsx` con `react-leaflet` + teselas OpenStreetMap (atribución visible), marcadores con color por categoría
-- [ ] Puntos cercanos en lista — panel inferior con los más cercanos y distancia, filtro de radio (1/3/5 km)
-- [ ] Detalle del punto de reciclaje — `src/mapa/DetallePunto.tsx`: nombre, dirección, horarios, categorías aceptadas, botón «Cómo llegar» (enlace a Google Maps con las coordenadas)
-- [ ] [test] Suite en verde y prueba en el celular
+- [x] [test] Mapa y detalle — `src/mapa/*.test.tsx`: con geolocalización simulada llama `/puntos-reciclaje/cercanos?latitud&longitud&radioKm`; sin permiso usa el centro de Medellín y lo avisa; tocar un marcador abre el detalle de `/puntos-reciclaje/{id}`; `e2e/mapa.spec.ts` con `geolocation` de Playwright. Verlas fallar (rojo: `mapa.test.tsx` 6/6, `e2e/mapa.spec.ts` 2/2)
+- [x] Ver los puntos en el mapa — `src/mapa/GestorMapa.tsx` con `react-leaflet` + teselas OpenStreetMap (atribución visible), marcadores con color por categoría (color de la caneca; en franjas si recibe varias; leyenda bajo el mapa)
+- [x] Puntos cercanos en lista — panel inferior con los más cercanos y distancia, filtro de radio (1/3/5 km; 3 por defecto)
+- [x] Detalle del punto de reciclaje — `src/mapa/DetallePunto.tsx`: nombre, dirección, horarios, categorías aceptadas, botón «Cómo llegar» (enlace a Google Maps con las coordenadas)
+- [x] [test] Suite en verde (la prueba en el celular pasa a la casilla siguiente)
+- [ ] [revisión] Prueba en el celular: abrir Mapa, aceptar ubicación, ver los cercanos, tocar un marcador y «Cómo llegar» abre Google Maps — la hace Eduardo tras fusionar y subir (añadido en S6)
+
+Notas S6:
+- La API no expone las categorías: sus nombres y canecas están en `src/mapa/categorias.ts`, copiados de `datos_semilla.py` (ids 1–4). Si cambian las categorías semilla, actualizar ahí.
+- `obtenerUbicacion`/`CENTRO_MEDELLIN` se movieron a `src/mapa/ubicacion.ts`; `PuntosRecomendados` los importa de ahí.
+- El `h1` de la pestaña sigue siendo «Mapa»: `e2e/navegacion.spec.ts` y `permisos.spec.ts` exigen que coincida con el título de la ruta.
+
+Resultado: cumplido salvo la prueba en el celular (02-dic-2026, Sonnet, en el Mac). `mapa.test.tsx` 6/6 (rojo 6/6 antes), `e2e/mapa.spec.ts` 2/2 (rojo 2/2 antes), `pnpm test` 38/38, `pnpm e2e --reporter=line` 20/20, `pnpm lint` limpio, `pnpm build` ok; revisado a 390 px sin scroll horizontal. Archivos: `src/mapa/{GestorMapa,DetallePunto}.tsx`, `src/mapa/{ubicacion,categorias}.ts`, `src/pantallas/Mapa.tsx`, `src/escaneo/PuntosRecomendados.tsx`, `src/estilos.css`, `package.json` (`leaflet`, `react-leaflet`, `@types/leaflet`). Rama `s6-mapa` sin fusionar.
 
 Prompt:
 ```text
@@ -170,11 +181,20 @@ Después: **S7**
 
 ### S7 — Perfil, EcoPuntos y progreso · **Sonnet** · rama `s7-perfil` · ~50k · plugins: ninguno
 Se espera: la pestaña Perfil muestra los datos del usuario, su saldo de EcoPuntos, el historial de escaneos y el progreso por categoría; la cabecera muestra el saldo real. Cubre HU 4.1.1, 4.2.1 y progreso ambiental. Se comprueba con `e2e/perfil.spec.ts`: escanear dos productos y ver 20 puntos y 2 escaneos.
-- [ ] [test] Perfil y puntos — `src/perfil/*.test.tsx` contra `/perfil`, `/perfil/ecopuntos`, `/perfil/progreso`, `/perfil/historial` (vacío y con datos); `e2e/perfil.spec.ts`: registrar, escanear `QR-001` y `QR-002`, el perfil muestra 20 EcoPuntos. Verlas fallar
-- [ ] Ver mi perfil y mis EcoPuntos — `src/perfil/Perfil.tsx`: nombre, correo, saldo grande, historial con fecha y puntos
-- [ ] Ver mi progreso por categoría — barras por categoría con `escaneosPorCategoria` (colores de la categoría, accesible: etiqueta con número)
-- [ ] Saldo real en la cabecera — `AplicacionEcoQR.tsx` lee `/perfil/ecopuntos` y se refresca tras cada escaneo
-- [ ] [test] Suite en verde
+- [x] [test] Perfil y puntos — `src/perfil/*.test.tsx` contra `/perfil`, `/perfil/ecopuntos`, `/perfil/progreso`, `/perfil/historial` (vacío y con datos); `e2e/perfil.spec.ts`: registrar, escanear `QR-001` y `QR-002`, el perfil muestra 20 EcoPuntos. Verlas fallar (rojo: `perfil.test.tsx` 7/7, `e2e/perfil.spec.ts` 2/2)
+- [x] Ver mi perfil y mis EcoPuntos — `src/perfil/Perfil.tsx`: nombre, correo, saldo grande, historial con fecha y puntos
+- [x] Ver mi progreso por categoría — barras por categoría con `escaneosPorCategoria` (colores de la categoría, accesible: etiqueta con número)
+- [x] Saldo real en la cabecera — `AplicacionEcoQR.tsx` lee `/perfil/ecopuntos` y se refresca tras cada escaneo
+- [x] [test] Suite en verde
+- [ ] [revisión] Prueba en el celular: escanear un producto, ver subir el saldo de la cabecera y abrir Perfil con historial y barras — la hace Eduardo tras fusionar y subir (añadido en S7)
+
+Notas S7:
+- El saldo de la cabecera vive en `src/perfil/saldo.tsx` (`ProveedorSaldo` dentro de `AplicacionEcoQR`, `useSaldo().refrescar()`); `useEscaneo` lo refresca cuando un escaneo da puntos. Fuera del proveedor `useSaldo` no hace nada.
+- Los puntos de cada fila del historial se cruzan con los movimientos por `productoId` + `fechaHora` (el backend usa la misma hora para la consulta y el movimiento, `fachada.py`). Si eso cambia, el historial mostrará «Sin puntos».
+- Las barras de progreso usan el color de la caneca buscando la categoría por nombre en `src/mapa/categorias.ts`.
+- Como la cabecera ahora pide `/perfil/ecopuntos`, `escaneo.test.tsx` y `sesion.test.tsx` cuentan solo las llamadas que simulan.
+
+Resultado: cumplido salvo la prueba en el celular (02-dic-2026, Sonnet, en el Mac). `perfil.test.tsx` 7/7 (rojo 7/7 antes), `e2e/perfil.spec.ts` 2/2 (rojo 2/2 antes), `pnpm test` 45/45, `pnpm e2e --reporter=line` 22/22, `pnpm lint` limpio, `pnpm build` ok; revisado a 390 px sin scroll horizontal. Archivos: `src/perfil/{Perfil,ProgresoCategorias}.tsx`, `src/perfil/saldo.tsx`, `src/pantallas/Perfil.tsx`, `src/AplicacionEcoQR.tsx`, `src/escaneo/useEscaneo.ts`, `src/api/ClienteAPI.ts` (tipo `Progreso`), `src/estilos.css`, pruebas. `develop` avanzado localmente con `s6-mapa` (sin subir); rama `s7-perfil` sin fusionar.
 
 Prompt:
 ```text
@@ -185,11 +205,19 @@ Después: **S8**
 
 ### S8 — Lo que el panel de administrador necesita del backend · **Opus** · rama `s8-admin-api` · ~50k · plugins: ninguno
 Se espera: el backend ofrece listar categorías y productos y editar puntos de reciclaje, solo para el administrador, y una prueba recorre sola todas las rutas `/admin`. Se comprueba con `uv run pytest -q` en verde y redesplegando en Render.
-- [ ] [test] Permisos de todas las rutas de administrador, descubiertas solas — `backend/tests/funcionales/test_permisos_admin.py`: recorre `app.routes` con prefijo `/api/v1/admin` y exige 401 anónimo y 403 ciudadano (las que existen ya pasan; anotar cuántas rutas nuevas fallan al añadirlas a la lista esperada); pruebas de contrato de los nuevos métodos de repositorio en `tests/contrato/`. Verlas fallar
-- [ ] Listar categorías — `GET /api/v1/categorias` (público; el formulario de producto necesita `categoriaId`)
-- [ ] Listar productos para el panel — `GET /api/v1/admin/productos` con búsqueda por nombre o código; `obtenerTodos()` en el puerto y en memoria/SQL
-- [ ] Editar un punto de reciclaje — `PUT /api/v1/admin/puntos-reciclaje/{id}` (campos opcionales, como `ProductoActualizacion`); si cambia una tabla, migración `0002` y `test_migraciones_coinciden_con_los_modelos` en verde
-- [ ] [test] Suite completa en verde (memoria, SQLite y PostgreSQL con `ECOSCAN_URL_BD_PRUEBAS`), regenerar `frontend/src/api/openapi.json`, fusionar a develop y pedir a Eduardo `git push origin develop:main`; humo contra Render en verde
+- [x] [test] Permisos de todas las rutas de administrador, descubiertas solas — `backend/tests/funcionales/test_permisos_admin.py`: recorre `app.routes` con prefijo `/api/v1/admin` y exige 401 anónimo y 403 ciudadano (las que existen ya pasan; anotar cuántas rutas nuevas fallan al añadirlas a la lista esperada); pruebas de contrato de los nuevos métodos de repositorio en `tests/contrato/`. Verlas fallar
+- [x] Listar categorías — `GET /api/v1/categorias` (público; el formulario de producto necesita `categoriaId`)
+- [x] Listar productos para el panel — `GET /api/v1/admin/productos` con búsqueda por nombre o código; `obtenerTodos()` en el puerto y en memoria/SQL
+- [x] Editar un punto de reciclaje — `PUT /api/v1/admin/puntos-reciclaje/{id}` (campos opcionales, como `ProductoActualizacion`); si cambia una tabla, migración `0002` y `test_migraciones_coinciden_con_los_modelos` en verde
+- [ ] [test] Suite completa en verde (memoria, SQLite y PostgreSQL con `ECOSCAN_URL_BD_PRUEBAS`), regenerar `frontend/src/api/openapi.json`, fusionar a develop y pedir a Eduardo `git push origin develop:main`; humo contra Render en verde · hecho: suite 213/213 con PostgreSQL 16 (Docker en el Mac; el PC no respondía), `openapi.json` regenerado, Vitest 45/45, fusionado en `develop` local. Falta: subir `develop`, `git push origin develop:main` (Eduardo) y el humo contra Render
+- [ ] [revisión] Humo contra Render tras el redespliegue — `ECOSCAN_URL_DESPLIEGUE=https://ecoscan-api-bv4e.onrender.com uv run pytest -q tests/despliegue -s` y abrir `/docs` para ver `GET /categorias`, `GET /admin/productos` y `PUT /admin/puntos-reciclaje/{puntoId}` (añadido en S8)
+
+Notas S8:
+- Esta versión de FastAPI guarda los routers incluidos como `_IncludedRouter` y `app.routes` no los aplana: `test_permisos_admin.py` descubre las rutas desde `app.openapi()["paths"]` y falla si no encuentra ninguna. Rojo: sin el código, 20 de permisos pasaban (5 rutas × 2 roles × memoria/SQLite) y fallaba `test_rutas_admin_declaradas`; en total 11 fallos (4 contrato, 6 funcionales, 1 rutas declaradas).
+- Sin cambios de tabla: no hubo migración `0002`; `test_migraciones_coinciden_con_los_modelos` en verde.
+- `GET /admin/productos?busqueda=` filtra por parte del nombre (sin mayúsculas) o por el código QR exacto. `PUT /admin/puntos-reciclaje/{id}` acepta latitud o longitud por separado; `categoriasAceptadas` reemplaza la lista (SQLAlchemy resuelve el solapamiento de la tabla `puntoCategoria`).
+
+Resultado: cumplido en código. `uv run pytest -q` 213 passed (memoria, SQLite y PostgreSQL), frontend 45/45. Pendiente solo el redespliegue en Render y su humo. Archivos: `backend/ecoscan/{api/rutas.py,api/esquemas.py,puertos/repositorios.py,persistencia/memoria.py,persistencia/sql.py,servicios/productos.py,servicios/ubicacion.py}`, `backend/tests/{funcionales/test_permisos_admin.py,funcionales/test_api.py,contrato/test_repositorios.py}`, `frontend/src/api/openapi.json`.
 
 Prompt:
 ```text
