@@ -3,7 +3,8 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (fusionada en `develop` local, sin subir; falta la prueba en el celular). **S7 hecha** (fusionada en `develop` local; falta la prueba en el celular). **S8 hecha** (PR #3 develop → main fusionado; Render redesplegado y humo 2/2 en verde). Sigue **S9**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+Estado: 02-dic-2026, **S9** hecha en código salvo el cierre (rama `s9-admin-web`, commit del panel, sin fusionar; Vitest 58/58, e2e 24/24, lint y tsc limpios). Sigue **S9b** (cierre: pytest, revisión visual, fusión, Render, celular, `docs/demo.md`). Antes: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (fusionada en `develop` local, sin subir; falta la prueba en el celular). **S7 hecha** (fusionada en `develop` local; falta la prueba en el celular). **S8 hecha** (PR #3 develop → main fusionado; Render redesplegado y humo 2/2 en verde). Sigue **S9**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+- Para retomar (2026-12-02): Ya existe la pestaña Admin, visible solo para el administrador: crea y edita productos con su QR para imprimir y sus instrucciones, y crea y edita puntos de reciclaje eligiendo la ubicación con un toque en el mapa. Lo creado ahí se escanea desde la app (probado de punta a punta). Todo en verde, pero la rama aún no está fusionada; falta el cierre: revisión visual, publicar en Render, recorrido en el celular y el guion de la demo.
 - Para retomar (2026-12-02): El backend ya ofrece lo que necesita el panel de administración: lista de categorías, listado de productos con búsqueda y edición de puntos de reciclaje, y una prueba revisa sola que todas las rutas de administrador rechacen a quien no lo es. Todo en verde, también con PostgreSQL. Ya está publicado en Render y comprobado allí. Lo siguiente es construir el panel de administración en el frontend.
 - Para retomar (2026-12-02): La pestaña Perfil ya muestra los datos de la persona, su saldo de EcoPuntos, el historial de escaneos con los puntos de cada uno y barras de progreso por categoría; la cabecera muestra el saldo real y se actualiza al escanear. Todo en verde. Falta fusionar la rama del perfil, subir y probarlo en el celular; lo siguiente es el trabajo de backend que necesita el panel de administración.
 - Para retomar (2026-12-02): la pestaña Mapa ya funciona: muestra los puntos de reciclaje de Medellín sobre OpenStreetMap, centra en la ubicación de la persona (o en el centro de Medellín si no da permiso), lista los cercanos con su distancia y un filtro de 1, 3 o 5 km, y al tocar un punto se ve su detalle con el botón «Cómo llegar». Todo está en su propia rama con las pruebas en verde, aún sin fusionar ni probar en el celular. Lo siguiente es la pantalla de perfil con los EcoPuntos y el progreso. Nada roto.
@@ -228,14 +229,39 @@ Después: **S9**
 
 ### S9 — Panel de administrador y cierre del frontend · **Sonnet** · rama `s9-admin-web` · ~75k · plugins: ninguno
 Se espera: entrando como `admin@ecoscan.co`, una pestaña Admin permite crear y editar productos (con su QR) e instrucciones, y crear y editar puntos de reciclaje; un producto creado ahí se escanea desde la app. Se comprueba con `e2e/admin.spec.ts` y la suite completa en verde contra local y la prueba de punta a punta en Render.
-- [ ] [test] Panel admin — `src/admin/*.test.tsx` (formularios: validación, 409 por QR repetido); `e2e/admin.spec.ts`: admin crea producto `QR-DEMO-1` con instrucción, ciudadano lo escanea y ve la ficha; la prueba transversal de S4 ya debe cubrir que el ciudadano no ve `/admin`. Verlas fallar
-- [ ] Gestionar productos — `src/admin/Productos.tsx`: lista con búsqueda, crear/editar (selector de categoría de `/categorias`), muestra el QR del código para imprimir
-- [ ] Gestionar instrucciones — dentro del producto: añadir y editar (disposición / preparación)
-- [ ] Gestionar puntos de reciclaje — `src/admin/Puntos.tsx`: lista, crear y editar; elegir la ubicación tocando el mapa (`GestorMapa`)
-- [ ] [test] Cierre: suite completa (`pnpm test`, `pnpm e2e`, backend `pytest`), revisión visual en 390 px y escritorio, despliegue en Render (`git push origin develop:main` por Eduardo) y recorrido completo en el celular: registro → escaneo → ficha → mapa → perfil; anotar URLs y guion de la demo en `docs/demo.md`
+- [x] [test] Panel admin — `src/admin/*.test.tsx` (formularios: validación, 409 por QR repetido); `e2e/admin.spec.ts`: admin crea producto `QR-DEMO-1` con instrucción, ciudadano lo escanea y ve la ficha; la prueba transversal de S4 ya debe cubrir que el ciudadano no ve `/admin`. Verlas fallar
+- [x] Gestionar productos — `src/admin/Productos.tsx`: lista con búsqueda, crear/editar (selector de categoría de `/categorias`), muestra el QR del código para imprimir
+- [x] Gestionar instrucciones — dentro del producto: añadir y editar (disposición / preparación)
+- [x] Gestionar puntos de reciclaje — `src/admin/Puntos.tsx`: lista, crear y editar; elegir la ubicación tocando el mapa (`GestorMapa`)
+- [-] [test] Cierre: suite completa (`pnpm test`, `pnpm e2e`, backend `pytest`), revisión visual en 390 px y escritorio, despliegue en Render (`git push origin develop:main` por Eduardo) y recorrido completo en el celular: registro → escaneo → ficha → mapa → perfil; anotar URLs y guion de la demo en `docs/demo.md` → S9b
 
 Prompt:
 ```text
 Sesión S9 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S9 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S8 fusionada. Plugins/MCP: ninguno (Chrome solo si hace falta revisar Render).
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+
+Notas S9 (02-dic-2026, Opus; el PC no respondía, se trabajó en el Mac):
+- Rojo antes del código: `src/admin/admin.test.tsx` 9 de 10 fallaban (la de «el ciudadano no ve la pestaña» ya pasaba); `e2e/admin.spec.ts` 2/2 fallaban.
+- La ruta `administracion` tiene ahora `pestana: 'Admin'`; `AplicacionEcoQR` oculta las pestañas `soloAdmin` a quien no es administrador, y `e2e/navegacion.spec.ts` recorre solo las no-admin con el ciudadano (y comprueba que `Admin` es la única pestaña soloAdmin).
+- El e2e usa el código `QR-DEMO-1-<sufijo>` y no `QR-DEMO-1` fijo: el backend en memoria vive toda la corrida y un reintento chocaría con el 409.
+- `qrcode` pasó de devDependencies a dependencies (el panel dibuja el QR en SVG; imprimir usa `window.print()` con CSS `@media print` que deja solo la tarjeta). `GestorMapa` acepta `alTocarMapa` (via `useMapEvents`).
+- El código QR no se edita (va deshabilitado y el PUT no lo envía): identifica a los QR ya impresos.
+- Archivos: `src/admin/{Productos,Instrucciones,Puntos,CodigoQR}.tsx`, `src/admin/comun.ts`, `src/admin/admin.test.tsx`, `src/pantallas/Administracion.tsx`, `src/api/ClienteAPI.ts` (`categorias`, `listarProductos`, `actualizarPunto`, tipo `Categoria`), `src/mapa/GestorMapa.tsx`, `src/rutas.ts`, `src/AplicacionEcoQR.tsx`, `src/estilos.css`, `e2e/{admin,navegacion}.spec.ts`, `package.json`.
+
+Resultado: cumplido en código (02-dic-2026, Opus, en el Mac): con `admin@ecoscan.co` la pestaña Admin crea y edita productos (con QR imprimible) e instrucciones, y crea y edita puntos eligiendo la ubicación en el mapa; un producto creado ahí lo escanea un ciudadano (`e2e/admin.spec.ts` 2/2). `admin.test.tsx` 10/10, `pnpm test` 58/58, `pnpm e2e` 24/24, lint y tsc limpios. Falta el cierre (pytest, revisión visual, fusión, Render, celular, `docs/demo.md`) → S9b.
+
+### S9b — Cierre del frontend y demo · **Sonnet** · rama `s9-admin-web` · ~40k · plugins: ninguno (Chrome solo si hace falta revisar Render)
+Se espera: la rama del panel queda fusionada en `develop` con todas las suites en verde, publicada en Render, y hay un guion de demo en `docs/demo.md` con las URLs; Eduardo recorre en el celular registro → escaneo → ficha → mapa → perfil y la pestaña Admin.
+- [ ] [test] Suite completa en verde — `cd backend && uv run pytest -q`, `cd frontend && pnpm test && pnpm e2e --reporter=line && pnpm lint && pnpm build`; anotar números en Resultado
+- [ ] [revisión] Revisión visual del panel en 390 px y escritorio — `pnpm dev` + Playwright o navegador: pestaña Admin, formulario de producto, QR e impresión (vista previa de impresión deja solo la tarjeta), formulario de punto con el mapa; sin scroll horizontal (`document.documentElement.scrollWidth <= innerWidth`) y legible en modo oscuro; corregir en `src/estilos.css`
+- [ ] [código] Fusionar `s9-admin-web` en `develop` y subir `develop`; pedir a Eduardo `git push origin develop:main` (Render redespliega)
+- [ ] [revisión] Humo contra Render — `ECOSCAN_URL_DESPLIEGUE=https://ecoscan-api-bv4e.onrender.com uv run pytest -q tests/despliegue -s` y abrir el frontend publicado: entrar como admin, crear un producto de prueba y escanearlo como ciudadano
+- [ ] [doc] Guion de la demo — `docs/demo.md`: URLs (frontend y API de Render, `/docs`), cuentas (admin y ciudadano de prueba), QR impresos (`docs/qr-demo.pdf`) y pasos: registro → escaneo → ficha → mapa → perfil → Admin crea producto → se escanea
+- [ ] [revisión] Recorrido en el celular — preguntar a Eduardo si lo hizo y anotar lo que encontró
+
+Prompt:
+```text
+Modelo: Sonnet. Sesión S9b de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S9b juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, en la rama s9-admin-web. Frontend en juanes/ecoscan/frontend. Plugins/MCP: ninguno (Chrome solo si hace falta revisar Render).
 Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
 ```
