@@ -1,6 +1,7 @@
 """Composición de dependencias: el único lugar que conoce las implementaciones concretas.
 
-Para pasar a base de datos, se cambian aquí los repositorios en memoria por los de BD.
+La base de datos se elige con ECOSCAN_URL_BD (por defecto un archivo SQLite local; en Render, su PostgreSQL).
+Con urlBD="memoria" se usan los repositorios en memoria (pruebas rápidas, nada se guarda).
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from dataclasses import dataclass
 from ecoscan.dominio.eventos import ProductoEscaneado, PublicadorEventos
 from ecoscan.integraciones.mapas import ProveedorMapasHaversine
 from ecoscan.integraciones.seguridad import EmisorTokens, HasheadorPBKDF2
-from ecoscan.persistencia import memoria
+from ecoscan.persistencia import memoria, sql
 from ecoscan.persistencia.datos_semilla import cargarDatosSemilla
 from ecoscan.servicios.autenticacion import ServicioAutenticacion
 from ecoscan.servicios.consultas import ServicioConsultas
@@ -19,6 +20,8 @@ from ecoscan.servicios.productos import ServicioProductos
 from ecoscan.servicios.puntos import OtorgadorEcoPuntos, ServicioPuntos
 from ecoscan.servicios.reciclaje import ServicioReciclaje
 from ecoscan.servicios.ubicacion import ServicioUbicacion
+
+URL_BD_POR_DEFECTO = sql.URL_BD_POR_DEFECTO
 
 
 @dataclass
@@ -34,25 +37,40 @@ class Contenedor:
 
     @classmethod
     def crear(cls, iteracionesHash: int = 600_000, claveJwt: str | None = None,
-              cargarSemilla: bool = True) -> Contenedor:
-        categorias, productos = memoria.RepositorioCategoria(), memoria.RepositorioProducto()
-        instrucciones, puntosReciclaje = memoria.RepositorioInstruccion(), memoria.RepositorioPuntoReciclaje()
-        if cargarSemilla:
+              cargarSemilla: bool = True, urlBD: str | None = None) -> Contenedor:
+        urlBD = urlBD or sql.urlDesdeEntorno()
+        if urlBD == "memoria":
+            usuarios, categorias, productos = (memoria.RepositorioUsuario(), memoria.RepositorioCategoria(),
+                                               memoria.RepositorioProducto())
+            instrucciones, consultas = memoria.RepositorioInstruccion(), memoria.RepositorioConsulta()
+            historial, puntosReciclaje = memoria.RepositorioHistorialPuntos(), memoria.RepositorioPuntoReciclaje()
+        else:
+            sql.aplicarMigraciones(urlBD)
+            sesiones = sql.conectar(urlBD)
+            usuarios, categorias, productos = (sql.RepositorioUsuarioSQL(sesiones), sql.RepositorioCategoriaSQL(sesiones),
+                                               sql.RepositorioProductoSQL(sesiones))
+            instrucciones, consultas = sql.RepositorioInstruccionSQL(sesiones), sql.RepositorioConsultaSQL(sesiones)
+            historial = sql.RepositorioHistorialPuntosSQL(sesiones)
+            puntosReciclaje = sql.RepositorioPuntoReciclajeSQL(sesiones)
+
+        # La semilla solo entra en una base vacía: al reiniciar no se duplica el catálogo
+        if cargarSemilla and not categorias.obtenerTodas():
             cargarDatosSemilla(categorias, productos, instrucciones, puntosReciclaje)
 
         servicioProductos = ServicioProductos(productos, categorias)
         servicioReciclaje = ServicioReciclaje(instrucciones)
-        servicioPuntos = ServicioPuntos(memoria.RepositorioHistorialPuntos())
-        servicioConsultas = ServicioConsultas(memoria.RepositorioConsulta(), categorias)
-        servicioAutenticacion = ServicioAutenticacion(memoria.RepositorioUsuario(), HasheadorPBKDF2(iteracionesHash))
+        servicioPuntos = ServicioPuntos(historial)
+        servicioConsultas = ServicioConsultas(consultas, categorias)
+        servicioAutenticacion = ServicioAutenticacion(usuarios, HasheadorPBKDF2(iteracionesHash))
 
         publicador = PublicadorEventos()
         publicador.suscribir(ProductoEscaneado, OtorgadorEcoPuntos(servicioPuntos))
 
-        if cargarSemilla:
+        correoAdmin = os.getenv("ECOSCAN_ADMIN_CORREO", "admin@ecoscan.co")
+        if cargarSemilla and usuarios.buscarPorCorreo(correoAdmin) is None:
             servicioAutenticacion.registrarUsuario(
-                "Administrador EcoScan", os.getenv("ECOSCAN_ADMIN_CORREO", "admin@ecoscan.co"),
-                os.getenv("ECOSCAN_ADMIN_CLAVE", "Admin123*"), esAdministrador=True)
+                "Administrador EcoScan", correoAdmin, os.getenv("ECOSCAN_ADMIN_CLAVE", "Admin123*"),
+                esAdministrador=True)
 
         return cls(
             servicioAutenticacion=servicioAutenticacion,

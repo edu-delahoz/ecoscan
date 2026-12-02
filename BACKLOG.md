@@ -3,33 +3,47 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
+Estado: 02-dic-2026, **S2 cerrada** en verde (rama `s2-base-datos`, sin remoto ni PR). Sigue **S3**.
+- Para retomar (2026-12-02): la API ya guarda los datos en una base de datos de verdad (un archivo SQLite en local, PostgreSQL cuando se le da la URL) y se probó que no se pierden al reiniciar. Toda la suite pasa contra los dos motores. Lo siguiente es subir el código a GitHub y desplegar en Render; antes hay que preguntar a Eduardo en qué cuenta de GitHub va. Nada roto.
+
+Decisiones de S2: las migraciones se aplican al arrancar la app (no hace falta `alembic upgrade` aparte en Render); columnas en camelCase como en el código; la memoria se queda para pruebas rápidas (`ECOSCAN_URL_BD=memoria`).
+Trampas: importar `main.py` creaba `ecoscan.db` (resuelto con lifespan); Render entrega `postgres://`, que SQLAlchemy no acepta (lo corrige `normalizarUrl`); `ECOSCAN_URL_BD_PRUEBAS` borra el esquema `public` de esa base.
+
 ## S1 — Backend base · cerrada
 - [x] [código] API REST según el documento de diseño — `juanes/ecoscan/backend`, repositorios en memoria detrás de `ecoscan/puertos/repositorios.py`
 - [x] [prueba] UT-01..08, FT-02..09 y permisos por rol — 37/37 en verde (antes en rojo: no existía el paquete)
 
 Resultado: API funcional con 20 rutas. Los datos viven en memoria y se pierden al reiniciar. Sin git.
 
-## S2 — Base de datos · abierta (Opus)
+## S2 — Base de datos · cerrada (Opus) · rama `s2-base-datos`
 Se espera: los datos sobreviven a un reinicio. En local se usa SQLite sin configurar nada y, con `ECOSCAN_URL_BD`, PostgreSQL. Se comprueba con la suite completa en verde contra los dos tipos de repositorio y registrando un usuario, reiniciando y viéndolo seguir ahí.
 
-- [ ] [repo] Control de versiones — `git init` en `juanes/ecoscan`, `.gitignore` (`.venv`, `*.db`, `__pycache__`), commit inicial
-- [ ] [prueba] Primero, pruebas de contrato de los repositorios, viéndolas fallar — `tests/contrato/test_repositorios.py` parametrizado (memoria / SQL sobre SQLite temporal): cada método de cada interfaz, unicidad de correo, código QR y (usuarioId, idOperacion); anotar cuántas fallan
-- [ ] [código] Tablas y repositorios SQL — `ecoscan/persistencia/sql.py`: modelos SQLAlchemy 2 + un `Repositorio*SQL` por interfaz; restricciones únicas; ver el cambio de `ConsultaQR`/`MovimientoPuntos` a filas
-- [ ] [código] Migraciones y datos de ejemplo — Alembic con migración inicial; la semilla solo se carga si la BD está vacía
-- [ ] [código] Elegir el motor por variable de entorno — `contenedor.py` lee `ECOSCAN_URL_BD` (por defecto `sqlite:///ecoscan.db`); corregir `postgres://` → `postgresql+psycopg://`
-- [ ] [prueba] Suite completa en verde y reinicio conservando datos — `uv run pytest -q`; arrancar, registrar, reiniciar y consultar
+- [x] [repo] Control de versiones — `git init` en `juanes/ecoscan`, `.gitignore` (`.venv`, `*.db`, `__pycache__`, `.env`), commit inicial `4658e6f` en `main`; ramas `develop` y `s2-base-datos` (el hook guardia-ramas no deja commits en `main`)
+- [x] [prueba] Primero, pruebas de contrato de los repositorios, viéndolas fallar — `tests/contrato/test_repositorios.py` parametrizado (memoria / SQLite temporal / PostgreSQL si `ECOSCAN_URL_BD_PRUEBAS`). Rojo: memoria 3 (unicidad de correo, QR y operación), SQLite 22/22 (sin módulo), `test_contenedor.py` sin colectar
+- [x] [código] Tablas y repositorios SQL — `ecoscan/persistencia/sql.py`: tablas `Fila*` separadas de las entidades + 7 `Repositorio*SQL`; `CodigoQR` va en la fila del producto; `categoriasAceptadas` → tabla `puntoCategoria`; únicos y llaves foráneas (también en SQLite); la memoria ahora también hace cumplir la unicidad
+- [x] [código] Migraciones y datos de ejemplo — Alembic en `ecoscan/persistencia/migraciones` (migración `0001`), `alembic.ini` en `backend/`; `test_migraciones_coinciden_con_los_modelos` detecta si una tabla cambia sin migración; semilla y admin solo si faltan
+- [x] [código] Elegir el motor por variable de entorno — `contenedor.py` lee `ECOSCAN_URL_BD` (por defecto `sqlite:///ecoscan.db`, `memoria` para pruebas) y aplica las migraciones al arrancar; `normalizarUrl` pasa `postgres://` y `postgresql://` a `postgresql+psycopg://`
+- [x] [prueba] Suite completa en verde y reinicio conservando datos — 110 pasan (155 con PostgreSQL 16); uvicorn: registrar, reiniciar, la sesión da 200 y el registro repetido 409
+- [x] [código] (añadido en S2) La app crea el contenedor al arrancar (lifespan), no al importar `main.py` — antes importar el módulo creaba `ecoscan.db`
+- [x] [código] (añadido en S2) `ServicioPuntos.acreditarPuntos` devuelve False si la BD rechaza una operación repetida (dos peticiones simultáneas)
+- [x] [prueba] (añadido en S2) Las pruebas funcionales corren dos veces: memoria y SQLite (y PostgreSQL con `ECOSCAN_URL_BD_PRUEBAS`)
 
-Prompt:
-```
-Proyecto EcoScan: lee juanes/ecoscan/BACKLOG.md y ejecuta la sesión S2 (base de datos) casilla por casilla, con las pruebas de contrato primero.
-Backend en juanes/ecoscan/backend (FastAPI, uv). Decisión tomada: SQLAlchemy con SQLite en local y PostgreSQL en Render.
-Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
-```
+Resultado: cumplido. Los datos viven en `backend/ecoscan.db` y sobreviven al reinicio; el mismo código pasó la suite completa contra SQLite y contra PostgreSQL 16 (Docker en el Mac, el PC no respondía), y `alembic upgrade head` con una URL `postgres://` crea las 8 tablas. Sin remoto todavía: `s2-base-datos` sin fusionar a `develop`. Archivos: `persistencia/sql.py`, `persistencia/memoria.py`, `persistencia/migraciones/`, `alembic.ini`, `contenedor.py`, `main.py`, `servicios/puntos.py`, `tests/conftest.py`, `tests/contrato/`, `README.md`, `pyproject.toml`.
 
 Después: **S3**
 
-## S3 — Despliegue en Render · por definir al cerrar S2 (Sonnet)
-Se espera: la API responde en una URL pública de Render con `/docs` y con los datos en PostgreSQL de Render.
+## S3 — Despliegue en Render · abierta (Sonnet)
+Se espera: la API responde en una URL pública de Render, con `/docs` y con los datos en el PostgreSQL de Render. Se comprueba con `tests/despliegue/test_humo.py` en verde apuntando a esa URL y viendo que un usuario registrado sigue tras un redespliegue.
 
-- [ ] [infra] Blueprint de Render — `render.yaml` (web service + PostgreSQL), comando `alembic upgrade head && uvicorn ecoscan.main:app --host 0.0.0.0 --port $PORT`, variables `ECOSCAN_CLAVE_JWT` y `ECOSCAN_ADMIN_CLAVE` como secretos
-- [ ] [revisión] Avisar que el PostgreSQL gratis de Render caduca (comprobar plazo vigente) y que el servicio gratis se duerme tras inactividad
+- [ ] [prueba] Primero, prueba de humo del despliegue, viéndola fallar — `backend/tests/despliegue/test_humo.py`, se salta si no hay `ECOSCAN_URL_DESPLIEGUE`; con ella: `/salud` 200, `/docs` 200, registro con correo aleatorio 201, sesión 200, `POST /api/v1/escaneos` con `QR-001` da la ficha; contra `http://localhost:8000` sin servidor debe fallar (anotar cuántas)
+- [ ] [revisión] Dónde vive el código — preguntar a Eduardo en qué cuenta de GitHub se sube `juanes/ecoscan` (Render despliega desde GitHub); fusionar `s2-base-datos` en `develop` (y `main` para Render), crear el repo y `git push`
+- [ ] [infra] Blueprint de Render — `render.yaml` en la raíz: web service Python con `rootDir: backend`, build `pip install uv && uv sync --frozen --no-dev`, start `uv run --no-sync uvicorn ecoscan.main:app --host 0.0.0.0 --port $PORT` (las migraciones ya corren al arrancar, ver `contenedor.py`), base PostgreSQL con `ECOSCAN_URL_BD` desde `fromDatabase.connectionString`; `ECOSCAN_CLAVE_JWT` con `generateValue: true` y `ECOSCAN_ADMIN_CLAVE` con `sync: false`; fijar Python ≥ 3.11 (`.python-version` o `PYTHON_VERSION`)
+- [ ] [revisión] Avisar que el PostgreSQL gratis de Render caduca (comprobar plazo vigente en la documentación) y que el servicio gratis se duerme tras inactividad (primer pedido lento, importa el día de la exposición)
+- [ ] [prueba] Humo contra Render en verde y datos tras redesplegar — `ECOSCAN_URL_DESPLIEGUE=https://….onrender.com uv run pytest -q tests/despliegue`; redesplegar y comprobar que el usuario del humo sigue iniciando sesión; anotar la URL aquí
+
+Prompt:
+```text
+Proyecto EcoScan: lee juanes/ecoscan/BACKLOG.md y ejecuta la sesión S3 (despliegue en Render) casilla por casilla, con la prueba de humo primero.
+Backend en juanes/ecoscan/backend (FastAPI, uv, SQLAlchemy + Alembic; ECOSCAN_URL_BD elige la base). Plugins/MCP: ninguno (Chrome solo si hace falta revisar el panel de Render).
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```

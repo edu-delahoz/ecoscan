@@ -8,8 +8,13 @@ Backend en Python (FastAPI) de EcoScan, construido según el *Documento de Anál
 uv sync                                    # instala dependencias
 export ECOSCAN_CLAVE_JWT="una-clave-larga-y-secreta"
 uv run uvicorn ecoscan.main:app --reload   # http://localhost:8000/docs
-uv run pytest -q                           # 37 pruebas (UT-01..08, FT-02..09, permisos)
+uv run pytest -q                           # 110 pruebas: unitarias, funcionales (memoria y SQLite) y contrato
 ```
+
+Los datos se guardan en `ecoscan.db` (SQLite) en la carpeta desde donde se arranca; las tablas se crean solas
+al arrancar. Para usar PostgreSQL: `export ECOSCAN_URL_BD="postgresql://usuario:clave@servidor/ecoscan"`
+(también acepta el `postgres://...` que entrega Render). Para probar todo contra un PostgreSQL desechable:
+`ECOSCAN_URL_BD_PRUEBAS="postgresql://..." uv run pytest -q` (¡borra el esquema `public` de esa base!).
 
 Usuario administrador de desarrollo: `admin@ecoscan.co` / `Admin123*`. Se cambia con `ECOSCAN_ADMIN_CORREO` y `ECOSCAN_ADMIN_CLAVE`.
 Datos de ejemplo: `QR-001` (botella PET), `QR-002` (frasco de vidrio), `QR-003` (empaque compostable) y tres puntos de reciclaje ficticios en Medellín.
@@ -24,14 +29,18 @@ ecoscan/
   dominio/        Entidades (Usuario abstracto, UsuarioComun, Administrador, Producto, CodigoQR...),
                   escáner (State), ficha del residuo (Builder), estrategias (Strategy), eventos (Observer)
   puertos/        Interfaces: IProductoRepository, IUsuarioRepository... e IProveedorMapas
-  persistencia/   Repositorios en memoria + datos semilla  ← aquí entra la base de datos
+  persistencia/   Repositorios SQL (sql.py, SQLAlchemy), en memoria (memoria.py), migraciones (Alembic) y semilla
   integraciones/  Distancias (Haversine), hash de claves (PBKDF2) y tokens JWT
   contenedor.py   Composición de dependencias (único lugar que elige implementaciones)
 ```
 
-**Para conectar la base de datos**, se escribe una clase por interfaz de `puertos/repositorios.py`
-(p. ej. `RepositorioProductoSQL(IProductoRepository)`) y se cambia en `contenedor.py`. Servicios, API y pruebas
-no cambian. Hasta entonces los datos viven en memoria y se pierden al reiniciar.
+**Base de datos.** `persistencia/sql.py` tiene una tabla (`Fila*`) y un repositorio (`Repositorio*SQL`) por
+interfaz de `puertos/repositorios.py`; traducen filas a entidades, así el dominio no conoce SQLAlchemy.
+`contenedor.py` elige la implementación según `ECOSCAN_URL_BD` (`memoria` usa los repositorios en memoria).
+Las pruebas de `tests/contrato` exigen el mismo comportamiento a memoria y a SQL, incluidas las restricciones
+únicas (correo, código QR y `usuarioId`+`idOperacion`, que impide sumar EcoPuntos dos veces).
+Cambiar una tabla: editar `sql.py` y `uv run alembic revision --autogenerate -m "qué cambió"`; revisar la migración.
+La semilla (catálogo, puntos y administrador) solo se carga si la base está vacía.
 
 ## Endpoints (`/api/v1`)
 

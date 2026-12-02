@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from ecoscan.dominio.entidades import HistorialPuntos, MovimientoPuntos
 from ecoscan.dominio.eventos import ProductoEscaneado
+from ecoscan.dominio.excepciones import ConflictoDatos
 from ecoscan.puertos.repositorios import IHistorialPuntosRepository
 
 PUNTOS_POR_ESCANEO = 10
@@ -28,7 +29,10 @@ class ServicioPuntos:
         movimiento = MovimientoPuntos(usuarioId, cantidad, motivo, idOperacion, productoId)
         if fechaHora is not None:
             movimiento.fechaHora = fechaHora
-        self.repositorio.guardar(movimiento)
+        try:
+            self.repositorio.guardar(movimiento)
+        except ConflictoDatos:  # otra petición con la misma operación ganó la carrera
+            return False
         return True
 
     def consultarSaldo(self, usuarioId: int) -> int:

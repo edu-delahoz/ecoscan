@@ -1,7 +1,8 @@
 """Repositorios en memoria (capa 3 - persistencia).
 
 Implementan las interfaces de ecoscan.puertos.repositorios. Sirven para desarrollo y pruebas;
-los datos se pierden al reiniciar. Se reemplazarán por repositorios sobre la base de datos.
+los datos se pierden al reiniciar. La versión con base de datos está en persistencia/sql.py; las dos
+cumplen el mismo contrato (tests/contrato), incluidas las restricciones de unicidad.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from ecoscan.dominio.entidades import (
     PuntoReciclaje,
     Usuario,
 )
+from ecoscan.dominio.excepciones import ConflictoDatos
 from ecoscan.puertos.repositorios import (
     ICategoriaRepository,
     IConsultaRepository,
@@ -37,8 +39,11 @@ class _AlmacenMemoria:
         self._secuencia = itertools.count(1)
         self._bloqueo = Lock()
 
-    def _insertar(self, entidad):
+    def _insertar(self, entidad, repetido=None):
+        """repetido(otra) dice si otra entidad ya ocupa un valor único (como la restricción UNIQUE de la BD)."""
         with self._bloqueo:
+            if repetido and any(o.id != entidad.id and repetido(o) for o in self._datos.values()):
+                raise ConflictoDatos("Ya existe un registro con esos datos")
             if not entidad.id:
                 entidad.id = next(self._secuencia)
             self._datos[entidad.id] = entidad
@@ -53,7 +58,7 @@ class _AlmacenMemoria:
 
 class RepositorioUsuario(_AlmacenMemoria, IUsuarioRepository):
     def guardar(self, usuario: Usuario) -> Usuario:
-        return self._insertar(usuario)
+        return self._insertar(usuario, lambda otro: otro.correo == usuario.correo)
 
     def buscarPorCorreo(self, correo: str) -> Usuario | None:
         correo = correo.strip().lower()
@@ -76,7 +81,7 @@ class RepositorioCategoria(_AlmacenMemoria, ICategoriaRepository):
 
 class RepositorioProducto(_AlmacenMemoria, IProductoRepository):
     def guardar(self, producto: Producto) -> Producto:
-        self._insertar(producto)
+        self._insertar(producto, lambda otro: otro.codigoQR.codigo == producto.codigoQR.codigo)
         producto.codigoQR.id = producto.id
         return producto
 
@@ -114,7 +119,8 @@ class RepositorioConsulta(_AlmacenMemoria, IConsultaRepository):
 
 class RepositorioHistorialPuntos(_AlmacenMemoria, IHistorialPuntosRepository):
     def guardar(self, movimiento: MovimientoPuntos) -> MovimientoPuntos:
-        return self._insertar(movimiento)
+        return self._insertar(movimiento, lambda otro: (otro.usuarioId, otro.idOperacion)
+                              == (movimiento.usuarioId, movimiento.idOperacion))
 
     def buscarPorUsuario(self, usuarioId: int) -> HistorialPuntos:
         return HistorialPuntos(usuarioId, [m for m in self._todos() if m.usuarioId == usuarioId])

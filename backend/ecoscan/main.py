@@ -1,6 +1,8 @@
 """Punto de entrada de la API. Ejecutar: uv run uvicorn ecoscan.main:app --reload"""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -19,9 +21,16 @@ _CODIGOS_HTTP = {
 
 
 def crearAplicacion(contenedor: Contenedor | None = None) -> FastAPI:
-    app = FastAPI(title="EcoScan API", version="0.1.0",
+    @asynccontextmanager
+    async def alArrancar(app: FastAPI):
+        # Se conecta a la base al arrancar el servidor, no al importar el módulo
+        if contenedor is None:
+            app.state.contenedor = Contenedor.crear()
+        yield
+
+    app = FastAPI(title="EcoScan API", version="0.1.0", lifespan=alArrancar,
                   description="Backend de EcoScan: residuos por QR, puntos de reciclaje y EcoPuntos.")
-    app.state.contenedor = contenedor or Contenedor.crear()
+    app.state.contenedor = contenedor
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
     @app.exception_handler(ex.ErrorEcoScan)
