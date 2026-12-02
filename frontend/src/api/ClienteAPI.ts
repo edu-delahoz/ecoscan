@@ -20,9 +20,20 @@ export interface PuntoReciclajeEntrada {
   nombre: string; direccion: string; latitud: number; longitud: number; horariosAtencion: string; categoriasAceptadas: number[]
 }
 export interface PuntoReciclaje extends PuntoReciclajeEntrada { id: number; distanciaKm?: number }
-/** Ficha que arma el backend (dominio/ficha_residuo.py); se tipa con detalle en S5. */
-export type FichaResiduo = Record<string, unknown>
-export interface ResultadoEscaneo { estado: string; mensaje: string; ficha: FichaResiduo | null; puntosOtorgados: number }
+export type CondicionMaterial = 'RECICLABLE' | 'REUTILIZABLE' | 'COMPOSTABLE' | 'NO_APROVECHABLE'
+export type ColorCaneca = 'Blanca' | 'Verde' | 'Negra'
+/** Ficha que arma el backend (dominio/ficha_residuo.py). */
+export interface FichaResiduo {
+  productoId: number; codigoQR: string; nombreProducto: string; descripcion: string; marca: string; materialPrincipal: string
+  categoriaId: number; tipoResiduo: string; condicionMaterial: CondicionMaterial; colorCaneca: ColorCaneca
+  /** Instrucciones de disposición. */
+  instrucciones: string[]
+  /** Instrucciones de preparación (antes de desechar). */
+  recomendaciones: string[]
+  recomendacionGeneral: string
+}
+export type EstadoEscaneo = 'IDENTIFICADO' | 'NO_REGISTRADO' | 'BUSCANDO'
+export interface ResultadoEscaneo { estado: EstadoEscaneo; mensaje: string; ficha: FichaResiduo | null; puntosOtorgados: number }
 export interface Perfil { id: number; nombre: string; correo: string; rol: Rol; fechaRegistro: string; ecoPuntos: number }
 export interface MovimientoPuntos { cantidad: number; motivo: string; productoId: number | null; fechaHora: string }
 export interface EcoPuntos { saldo: number; movimientos: MovimientoPuntos[] }

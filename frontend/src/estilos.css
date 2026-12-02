@@ -72,3 +72,28 @@ button.secundario { background: transparent; color: var(--verde); border: 1px so
 .barra-inferior svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .barra-inferior a[aria-current='page'] { color: var(--verde); font-weight: 600; }
 .barra-inferior a[aria-current='page'] svg { background: var(--verde-suave); border-radius: 999px; padding: 0.1rem; width: 2.75rem; }
+
+/* Escáner y ficha del residuo */
+.escaner, .aviso { display: grid; gap: 0.75rem; }
+.visor-qr { width: 100%; aspect-ratio: 1; border-radius: 0.8rem; overflow: hidden; background: #000; }
+.texto-suave { color: var(--texto-suave); }
+.ficha { display: grid; gap: 0.75rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 0.8rem; padding: 1rem; }
+.ficha h2 { margin: 0; font-size: 1.25rem; }
+.ficha h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.ficha p, .ficha ul { margin: 0; }
+.ficha ul { padding-left: 1.2rem; }
+.ecopuntos { justify-self: start; background: var(--verde-suave); color: var(--verde-fuerte); font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; }
+.datos-ficha { display: grid; gap: 0.5rem; margin: 0; }
+.datos-ficha div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--borde); padding-bottom: 0.4rem; }
+.datos-ficha dt { color: var(--texto-suave); }
+.datos-ficha dd { margin: 0; font-weight: 600; text-align: right; }
+.caneca { display: inline-flex; align-items: center; gap: 0.4rem; }
+.muestra-caneca { width: 1rem; height: 1rem; border-radius: 0.25rem; border: 1px solid var(--borde); }
+.caneca-blanca { background: #ffffff; border-color: #9e9e9e; }
+.caneca-verde { background: #2e7d32; }
+.caneca-negra { background: #212121; }
+.puntos { display: grid; gap: 0.5rem; }
+.lista-puntos { list-style: none; padding: 0 !important; display: grid; gap: 0.5rem; }
+.lista-puntos li { display: grid; gap: 0.1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--borde); border-radius: 0.6rem; }
+.escanear-otro { width: 100%; margin-top: 1rem; }
+button:disabled { opacity: 0.6; cursor: progress; }
