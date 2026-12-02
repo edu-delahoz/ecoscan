@@ -1,4 +1,4 @@
-"""Pruebas de contrato de los repositorios (S2).
+"""Pruebas de contrato de los repositorios.
 
 Cada prueba corre contra todas las implementaciones de las interfaces de ecoscan.puertos.repositorios:
 memoria, SQL sobre un SQLite temporal y, si se define ECOSCAN_URL_BD_PRUEBAS, SQL sobre ese PostgreSQL.
@@ -241,7 +241,7 @@ def test_migraciones_coinciden_con_los_modelos(repos, urlBD):
     assert diferencias == []
 
 
-# ---------- Métodos del panel de administrador (S8) ----------
+# ---------- Métodos del panel de administrador ----------
 
 def test_producto_obtener_todos_en_orden_de_creacion(repos):
     assert repos.productos.obtenerTodos() == []

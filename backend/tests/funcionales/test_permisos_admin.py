@@ -1,4 +1,4 @@
-"""Permisos de todas las rutas de administrador (S8).
+"""Permisos de todas las rutas de administrador.
 
 Las rutas se descubren solas desde el esquema OpenAPI de la app (app.routes ya no aplana los routers
 incluidos en esta versión de FastAPI): una ruta /admin nueva queda cubierta al nacer

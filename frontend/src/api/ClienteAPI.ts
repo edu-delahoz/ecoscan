@@ -47,7 +47,7 @@ export interface Progreso {
 }
 export interface ConsultaHistorial { codigoLeido: string; productoId: number | null; fechaHora: string }
 
-// --- Tabla de endpoints (S4–S8) ---
+// --- Tabla de endpoints ---
 type Metodo = 'GET' | 'POST' | 'PUT'
 export const PREFIJO_API = '/api/v1'
 

@@ -8,7 +8,7 @@ Backend en Python (FastAPI) de EcoScan, construido según el *Documento de Anál
 uv sync                                    # instala dependencias
 export ECOSCAN_CLAVE_JWT="una-clave-larga-y-secreta"
 uv run uvicorn ecoscan.main:app --reload   # http://localhost:8000/docs
-uv run pytest -q                           # 110 pruebas: unitarias, funcionales (memoria y SQLite) y contrato
+uv run pytest -q                           # pruebas unitarias, funcionales (memoria y SQLite) y contrato
 ```
 
 Los datos se guardan en `ecoscan.db` (SQLite) en la carpeta desde donde se arranca; las tablas se crean solas

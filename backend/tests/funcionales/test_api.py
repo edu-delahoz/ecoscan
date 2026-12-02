@@ -196,7 +196,7 @@ def test_admin_registra_punto_de_reciclaje(cliente, cabecerasAdmin):
     assert r.status_code == 201
 
 
-# --- Panel de administrador (S8) ---
+# --- Panel de administrador ---
 
 def test_listar_categorias_es_publico(cliente):
     r = cliente.get(f"{API}/categorias")
