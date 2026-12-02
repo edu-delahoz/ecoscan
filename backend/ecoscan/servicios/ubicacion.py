@@ -1,7 +1,7 @@
 """ServicioUbicacion: puntos de reciclaje y búsqueda de los cercanos a una ubicación."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from ecoscan.dominio.entidades import PuntoReciclaje, Ubicacion
 from ecoscan.dominio.excepciones import EntidadNoEncontrada
@@ -45,3 +45,15 @@ class ServicioUbicacion:
 
     def registrarPunto(self, punto: PuntoReciclaje) -> PuntoReciclaje:
         return self.repositorio.guardar(punto)
+
+    def actualizarPunto(self, puntoId: int, latitud: float | None = None, longitud: float | None = None,
+                        **cambios) -> PuntoReciclaje:
+        """Solo cambia los campos recibidos; latitud y longitud se pueden mover por separado."""
+        punto = self.consultarPunto(puntoId)
+        punto.ubicacion = replace(punto.ubicacion, **{k: v for k, v in
+                                                      {"latitud": latitud, "longitud": longitud}.items()
+                                                      if v is not None})
+        for atributo, valor in cambios.items():
+            if valor is not None:
+                setattr(punto, atributo, valor)
+        return self.repositorio.actualizar(punto)

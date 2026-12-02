@@ -293,6 +293,10 @@ class RepositorioProductoSQL(_RepositorioSQL, IProductoRepository):
             fila = sesion.get(FilaProducto, productoId)
             return _aProducto(fila) if fila else None
 
+    def obtenerTodos(self) -> list[Producto]:
+        with self._sesiones() as sesion:
+            return [_aProducto(f) for f in sesion.scalars(select(FilaProducto).order_by(FilaProducto.id))]
+
     def actualizar(self, producto: Producto) -> Producto:
         self._actualizar(FilaProducto, producto.id, nombre=producto.nombre, descripcion=producto.descripcion,
                          marca=producto.marca, materialPrincipal=producto.materialPrincipal,
@@ -369,3 +373,10 @@ class RepositorioPuntoReciclajeSQL(_RepositorioSQL, IPuntoReciclajeRepository):
         with self._sesiones() as sesion:
             fila = sesion.get(FilaPuntoReciclaje, puntoId)
             return _aPunto(fila) if fila else None
+
+    def actualizar(self, punto: PuntoReciclaje) -> PuntoReciclaje:
+        self._actualizar(FilaPuntoReciclaje, punto.id, nombre=punto.nombre, direccion=punto.direccion,
+                         latitud=punto.ubicacion.latitud, longitud=punto.ubicacion.longitud,
+                         horariosAtencion=punto.horariosAtencion,
+                         categorias=[FilaPuntoCategoria(categoriaId=c) for c in punto.categoriasAceptadas])
+        return punto

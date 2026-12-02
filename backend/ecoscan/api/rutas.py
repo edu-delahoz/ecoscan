@@ -120,6 +120,12 @@ def puntosParaProducto(productoId: int, latitud: Lat, longitud: Lon, c: C, radio
     return [_punto(x.punto, x.distanciaKm) for x in cercanos]
 
 
+@productos.get("/categorias")
+def listarCategorias(c: C):
+    return [{"id": x.id, "nombre": x.nombre, "descripcion": x.descripcion, "colorCaneca": x.colorCaneca,
+             "condicion": x.condicion.value} for x in c.servicioProductos.listarCategorias()]
+
+
 # --- Puntos de reciclaje (épica 3) ---
 puntos = APIRouter(prefix="/puntos-reciclaje", tags=["Puntos de reciclaje"])
 
@@ -176,6 +182,11 @@ def consultarHistorial(usuario: U, c: C):
 admin = APIRouter(prefix="/admin", tags=["Administración"])
 
 
+@admin.get("/productos")
+def listarProductos(c: C, _: Admin, busqueda: Annotated[str | None, Query(max_length=128)] = None):
+    return [_producto(p) for p in c.servicioProductos.listarProductos(busqueda)]
+
+
 @admin.post("/productos", status_code=201)
 def registrarProducto(datos: e.ProductoEntrada, c: C, _: Admin):
     return _producto(c.servicioProductos.registrarProducto(DatosProducto(**datos.model_dump())))
@@ -202,6 +213,11 @@ def registrarPuntoReciclaje(datos: e.PuntoReciclajeEntrada, c: C, _: Admin):
     punto = PuntoReciclaje(0, datos.nombre, datos.direccion, Ubicacion(datos.latitud, datos.longitud),
                            datos.horariosAtencion, datos.categoriasAceptadas)
     return _punto(c.servicioUbicacion.registrarPunto(punto))
+
+
+@admin.put("/puntos-reciclaje/{puntoId}")
+def actualizarPuntoReciclaje(puntoId: int, datos: e.PuntoReciclajeActualizacion, c: C, _: Admin):
+    return _punto(c.servicioUbicacion.actualizarPunto(puntoId, **datos.model_dump()))
 
 
 ROUTERS = [auth, productos, puntos, perfil, admin]

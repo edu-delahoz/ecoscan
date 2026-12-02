@@ -91,6 +91,9 @@ class RepositorioProducto(_AlmacenMemoria, IProductoRepository):
     def buscarPorId(self, productoId: int) -> Producto | None:
         return self._buscar(productoId)
 
+    def obtenerTodos(self) -> list[Producto]:
+        return self._todos()
+
     def actualizar(self, producto: Producto) -> Producto:
         return self._insertar(producto)
 
@@ -138,3 +141,6 @@ class RepositorioPuntoReciclaje(_AlmacenMemoria, IPuntoReciclajeRepository):
 
     def buscarPorId(self, puntoId: int) -> PuntoReciclaje | None:
         return self._buscar(puntoId)
+
+    def actualizar(self, punto: PuntoReciclaje) -> PuntoReciclaje:
+        return self._insertar(punto)
