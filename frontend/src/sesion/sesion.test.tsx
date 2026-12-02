@@ -86,7 +86,7 @@ describe('sesión', () => {
 
   it('cerrar sesión borra el token y vuelve a /entrar', async () => {
     localStorage.setItem(CLAVE_TOKEN, tokenDePrueba())
-    montar('/')
+    montar('/perfil')
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Salir' }))
 
     expect(localStorage.getItem(CLAVE_TOKEN)).toBeNull()

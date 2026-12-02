@@ -14,6 +14,7 @@ test('registrarse, recargar con la sesión viva y salir', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible()
 
+  await page.getByRole('navigation', { name: 'Secciones' }).getByRole('link', { name: 'Perfil' }).click()
   await page.getByRole('button', { name: 'Salir' }).click()
   await expect(page).toHaveURL(/\/entrar$/)
   await page.goto('/')

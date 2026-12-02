@@ -5,7 +5,7 @@ export function Administracion() {
   return (
     <main>
       <h1>Administración</h1>
-      <p><Link to="/">Volver al inicio</Link></p>
+      <p><Link to="/perfil">Volver al perfil</Link></p>
     </main>
   )
 }

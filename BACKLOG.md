@@ -95,11 +95,17 @@ Después: **S4b**
 
 #### S4b — Esqueleto móvil, PWA y despliegue en Render · **Sonnet** · rama `s4-frontend-base` · ~50k · plugins: ninguno
 Se espera: la app se abre en el celular desde una URL de Render (`ecoscan-web…onrender.com`), con barra inferior (Escanear · Mapa · Perfil) y se puede «Añadir a pantalla de inicio». Se comprueba con `e2e/navegacion.spec.ts` en verde y abriéndola en el celular.
-- [ ] [test] Navegación y diseño móvil — `e2e/navegacion.spec.ts` en viewport 390×844: la barra inferior lleva a cada pestaña de `rutas.ts`, sin scroll horizontal; el `manifest.webmanifest` responde y tiene nombre e iconos. Verla fallar
-- [ ] Esqueleto de la app con barra inferior — `src/AplicacionEcoQR.tsx` (layout, barra inferior, cabecera con EcoPuntos placeholder), estilos con variables CSS y colores verdes de EcoScan, modo claro/oscuro
-- [ ] Instalable como app en el celular — `vite-plugin-pwa`: manifest (nombre EcoScan, `display: standalone`, iconos 192/512), service worker solo para el shell (nunca cachear `/api`)
-- [ ] Publicar el frontend en Render — `render.yaml`: `type: web`, `runtime: static`, `name: ecoscan-web`, `rootDir: frontend`, build `corepack enable && pnpm install --frozen-lockfile && pnpm build`, `staticPublishPath: dist`, rewrite `/*` → `/index.html`, `VITE_URL_API` = URL del API; pedir a Eduardo `git push origin develop:main` y *Manual sync* del Blueprint; anotar la URL aquí
+- [x] [test] Navegación y diseño móvil — `e2e/navegacion.spec.ts` en viewport 390×844: la barra inferior lleva a cada pestaña de `rutas.ts`, sin scroll horizontal; el `manifest.webmanifest` responde y tiene nombre e iconos. Verla fallar (rojo: 4/4)
+- [x] Esqueleto de la app con barra inferior — `src/AplicacionEcoQR.tsx` (layout, barra inferior, cabecera con EcoPuntos placeholder), estilos con variables CSS y colores verdes de EcoScan, modo claro/oscuro
+- [x] Instalable como app en el celular — `vite-plugin-pwa`: manifest (nombre EcoScan, `display: standalone`, iconos 192/512), service worker solo para el shell (nunca cachear `/api`)
+- [ ] Publicar el frontend en Render — `render.yaml`: `type: web`, `runtime: static`, `name: ecoscan-web`, `rootDir: frontend`, build `corepack enable && pnpm install --frozen-lockfile && pnpm build`, `staticPublishPath: dist`, rewrite `/*` → `/index.html`, `VITE_URL_API` = URL del API; pedir a Eduardo `git push origin develop:main` y *Manual sync* del Blueprint; anotar la URL aquí — `render.yaml` listo (02-dic); falta el push a `main` y el *Manual sync*
 - [ ] [test] Comprobación en el celular — Eduardo abre la URL en su celular, entra y la añade a la pantalla de inicio; anotar el resultado
+
+Notas S4b (02-dic-2026, Opus; el PC no respondía, se corrió en el Mac):
+- `rutas.ts` gana `pestana` (Escanear · Mapa · Perfil); la barra la arma desde el catálogo y `navegacion.spec.ts` lo recorre. Rutas nuevas `/mapa` y `/perfil` con pantallas provisionales (S6/S7). «Salir» y el enlace a Administración pasaron a Perfil (se ajustaron `sesion.test.tsx` y `sesion.spec.ts`).
+- Las privadas van dentro de `AplicacionEcoQR` (ruta de diseño con `<Outlet/>`); `/entrar` y `/registro` quedan sin barra.
+- Manifest estático en `public/manifest.webmanifest` (así también lo sirve `vite dev`); `vite-plugin-pwa` con `manifest: false` solo genera el service worker del cascarón, sin caché en tiempo de ejecución (la API está en otro dominio). Iconos con `node scripts/iconos.mjs` (sin dependencias).
+- `package.json` fija `packageManager: pnpm@10.33.3` para que `corepack enable` funcione en Render. `tsconfig.node.json` incluye `DOM` (los `page.evaluate` de e2e).
 
 Después: **S5**
 

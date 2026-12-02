@@ -1,8 +1,74 @@
-/* Estilos mínimos; S4b define el diseño móvil, los colores de EcoScan y el modo oscuro. */
-:root { font-family: system-ui, sans-serif; color-scheme: light dark; }
-body { margin: 0; }
-main { max-width: 28rem; margin: 0 auto; padding: 1.5rem 1rem; }
+/* Diseño móvil de EcoScan: colores como variables, modo claro/oscuro según el sistema. */
+:root {
+  --verde: #2e7d32;
+  --verde-fuerte: #1b5e20;
+  --verde-suave: #e8f5e9;
+  --fondo: #f6faf6;
+  --superficie: #ffffff;
+  --texto: #1c2b1e;
+  --texto-suave: #55665a;
+  --borde: #d5e3d6;
+  --error: #b3261e;
+  --alto-barra: 4rem;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light dark;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --verde: #81c784;
+    --verde-fuerte: #a5d6a7;
+    --verde-suave: #1e3322;
+    --fondo: #101712;
+    --superficie: #18231b;
+    --texto: #e3ede4;
+    --texto-suave: #9fb2a3;
+    --borde: #2c3d30;
+    --error: #f2b8b5;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); overflow-x: hidden; }
+main { max-width: 32rem; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+a { color: var(--verde); }
+
 form { display: grid; gap: 0.75rem; }
-label { display: grid; gap: 0.25rem; }
-input, button { font: inherit; padding: 0.6rem; }
-.error { color: #b3261e; margin: 0; }
+label { display: grid; gap: 0.25rem; color: var(--texto-suave); font-size: 0.9rem; }
+input, button { font: inherit; padding: 0.7rem 0.8rem; border-radius: 0.6rem; min-height: 2.75rem; }
+input { border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+button { border: none; background: var(--verde); color: var(--superficie); font-weight: 600; cursor: pointer; }
+button.secundario { background: transparent; color: var(--verde); border: 1px solid var(--verde); }
+.error { color: var(--error); margin: 0; }
+
+/* Esqueleto de las pantallas privadas */
+.cabecera {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+  background: var(--verde); color: #fff;
+}
+@media (prefers-color-scheme: dark) { .cabecera { background: var(--superficie); color: var(--texto); } }
+.marca { font-weight: 700; font-size: 1.1rem; }
+.saldo { background: rgb(255 255 255 / 0.18); padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.9rem; }
+.contenido { padding-bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom)); }
+
+.barra-inferior {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  min-height: calc(var(--alto-barra) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--superficie); border-top: 1px solid var(--borde);
+}
+.barra-inferior a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  color: var(--texto-suave); text-decoration: none; font-size: 0.75rem;
+}
+.barra-inferior svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.barra-inferior a[aria-current='page'] { color: var(--verde); font-weight: 600; }
+.barra-inferior a[aria-current='page'] svg { background: var(--verde-suave); border-radius: 999px; padding: 0.1rem; width: 2.75rem; }
