@@ -3,7 +3,8 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S4 cerrada** (rama `s4-frontend-base`, sin PR, en verde: `pnpm test` 25/25, `pnpm e2e` 8/8, lint y tipos limpios). API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027. Hito **H2 — Frontend web móvil** (S4 → S9). Sigue **S4b** en la misma rama.
+Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Falta la prueba en el celular con `docs/qr-demo.pdf` (Eduardo). Sigue **S6**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+- Para retomar (2026-12-02): la app ya tiene su barra inferior de celular (Escanear, Mapa, Perfil), se puede instalar como app y está lista para publicarse en Render en cuanto Eduardo suba `develop` a `main`. Del escáner de QR solo están escritas las pruebas, que fallan porque aún no existe la pantalla; lo siguiente es construir el escáner, la ficha del residuo y los puntos cercanos hasta que pasen. Nada roto fuera de esas pruebas.
 - Para retomar (2026-12-02): ya existe la app web en la carpeta frontend: se puede crear cuenta, entrar y salir contra la API, y las pantallas privadas mandan al login. Por ahora es una página sencilla sin diseño; lo siguiente es darle la barra inferior de celular, hacerla instalable y publicarla en Render. No hay nada roto.
 - Para retomar (2026-12-02): la API ya guarda los datos en una base de datos de verdad (un archivo SQLite en local, PostgreSQL cuando se le da la URL) y se probó que no se pierden al reiniciar. Toda la suite pasa contra los dos motores. Lo siguiente es subir el código a GitHub y desplegar en Render; antes hay que preguntar a Eduardo en qué cuenta de GitHub va. Nada roto.
 
@@ -111,16 +112,41 @@ Después: **S5**
 
 ### S5 — Escanear un QR y ver la ficha del residuo · **Sonnet** · rama `s5-escaner` · ~70k · plugins: ninguno
 Se espera: desde Inicio se abre la cámara, al leer `QR-001` se ve la ficha (producto, tipo de residuo, si es reciclable/reutilizable/compostable, instrucciones, preparación y puntos recomendados) y los EcoPuntos ganados. Cubre HU 1.1.1–2.3.1. Se comprueba con `e2e/escaneo.spec.ts` y probándolo en el celular con los QR impresos.
-- [ ] [test] Escaneo y ficha — `src/escaneo/*.test.tsx`: código leído → `POST /escaneos` con `idOperacion` único; estado `IDENTIFICADO` pinta la ficha, `NO_REGISTRADO` muestra el aviso (FT-03) y deja seguir escaneando, sin red muestra reintentar sin duplicar puntos (mismo `idOperacion`); `e2e/escaneo.spec.ts` con entrada manual del código. Verlas fallar
-- [ ] Abrir el escáner desde Inicio — `src/escaneo/EscanerQR.tsx` con `html5-qrcode` (cámara trasera, se detiene al salir), botón «Escribir el código» como respaldo si no hay permiso de cámara (HU 1.1.1, 1.2.1, 1.2.2)
-- [ ] Ficha del producto escaneado — `src/escaneo/FichaResiduo.tsx`: nombre, imagen/material, categoría con color, condición, instrucciones separadas en disposición y preparación (`/productos/{id}/instrucciones`), aviso «+10 EcoPuntos» (HU 1.3.1, 2.1.1, 2.1.2, 2.2.1, 2.2.2)
-- [ ] Puntos recomendados desde la ficha — botón que pide la ubicación y llama `/productos/{id}/puntos-reciclaje`; lista con distancia; si no hay GPS, usar el centro de Medellín (HU 2.3.1)
-- [ ] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs` genera `docs/qr-demo.pdf` (o PNG) con `QR-001`…`QR-003` y su nombre
-- [ ] [test] Suite en verde y prueba en el celular con los QR impresos
+- [x] [test] Escaneo y ficha — `src/escaneo/*.test.tsx`: código leído → `POST /escaneos` con `idOperacion` único; estado `IDENTIFICADO` pinta la ficha, `NO_REGISTRADO` muestra el aviso (FT-03) y deja seguir escaneando, sin red muestra reintentar sin duplicar puntos (mismo `idOperacion`); `e2e/escaneo.spec.ts` con entrada manual del código. Verlas fallar (rojo: Vitest 7/7 en `src/escaneo/escaneo.test.tsx`, e2e 2/2)
+- [-] Abrir el escáner desde Inicio — `src/escaneo/EscanerQR.tsx` con `html5-qrcode` (cámara trasera, se detiene al salir), botón «Escribir el código» como respaldo si no hay permiso de cámara (HU 1.1.1, 1.2.1, 1.2.2) → S5b
+- [-] Ficha del producto escaneado — `src/escaneo/FichaResiduo.tsx`: nombre, imagen/material, categoría con color, condición, instrucciones separadas en disposición y preparación (`/productos/{id}/instrucciones`), aviso «+10 EcoPuntos» (HU 1.3.1, 2.1.1, 2.1.2, 2.2.1, 2.2.2) → S5b
+- [-] Puntos recomendados desde la ficha — botón que pide la ubicación y llama `/productos/{id}/puntos-reciclaje`; lista con distancia; si no hay GPS, usar el centro de Medellín (HU 2.3.1) → S5b
+- [-] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs` genera `docs/qr-demo.pdf` (o PNG) con `QR-001`…`QR-003` y su nombre → S5b
+- [-] [test] Suite en verde y prueba en el celular con los QR impresos → S5b
 
 Prompt:
 ```text
 Sesión S5 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S5 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S4 fusionada. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Resultado (parcial, 02-dic-2026, Opus): pruebas escritas y vistas fallar; la implementación pasa a S5b por contexto.
+
+#### S5b — continuación: escáner, ficha y puntos recomendados · **Sonnet** · rama `s5-escaner` · ~60k · plugins: ninguno
+Se espera: desde Inicio se abre la cámara (o se escribe el código), al leer `QR-001` se ve la ficha con «+10 EcoPuntos» y los puntos de reciclaje cercanos; un código desconocido avisa y deja seguir. Se comprueba con `src/escaneo/escaneo.test.tsx` 7/7, `e2e/escaneo.spec.ts` 2/2 y la suite completa en verde.
+- [x] Cálculo y envío del escaneo — `src/escaneo/useEscaneo.ts`: `idOperacion = crypto.randomUUID()` por escaneo nuevo; «Reintentar» reenvía el mismo cuerpo; estados listo/enviando/ficha/no registrado/sin red (`ErrorAPI` con estado 0). Tipar `FichaResiduo` y `ResultadoEscaneo` en `src/api/ClienteAPI.ts` con los campos reales (ver Notas S5)
+- [x] Abrir el escáner desde Inicio — `src/escaneo/EscanerQR.tsx` con `html5-qrcode` (import dinámico, `facingMode: 'environment'`, `stop()` al desmontar); botones «Abrir cámara» y «Escribir el código» (campo con etiqueta «Código del QR», botón «Ver ficha»); si se niega la cámara, pasar al modo escrito. Montarlo en `src/pantallas/Inicio.tsx`
+- [x] Ficha del producto escaneado — `src/escaneo/FichaResiduo.tsx`: `<article aria-label={nombreProducto}>` con tipo de residuo, condición en llano («Reciclable»…), «Caneca blanca/verde/negra» con su color, regiones con encabezado «Cómo desecharlo» (`instrucciones`) y «Antes de desecharlo» (`recomendaciones`, lista); `role="status"` «+N EcoPuntos» solo si `puntosOtorgados > 0`; `role="alert"` para no registrado («Escanear otro») y sin red («Reintentar»)
+- [x] Puntos recomendados desde la ficha — `src/escaneo/PuntosRecomendados.tsx`: botón «Ver puntos de reciclaje cercanos» → `navigator.geolocation` (si falla, 6.2442, -75.5812 y texto «Usamos el centro de Medellín») → `cliente.puntosParaProducto`; `<ul aria-label="Puntos de reciclaje cercanos">` con nombre, dirección y «0,98 km»
+- [x] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs`: `qrcode.toString(..., {type:'svg'})` de `QR-001`…`QR-003` con su nombre en una página HTML → `chromium` de `@playwright/test` → `page.pdf` a `docs/qr-demo.pdf`
+- [x] [test] Suite en verde — `pnpm test`, `pnpm e2e --reporter=line`, `pnpm lint`, `pnpm build`; anotar números en Resultado; fusionar en `develop` y pedir a Eduardo la prueba en el celular con los QR impresos (fusionado; la prueba en el celular queda pendiente de Eduardo)
+- [ ] [revisión] Prueba en el celular con `docs/qr-demo.pdf` impreso: abrir cámara, leer `QR-001`, ver ficha y puntos — la hace Eduardo (añadido en S5b)
+
+Notas S5 (02-dic-2026, Opus; el PC no respondía, se trabajó en el Mac):
+- `POST /escaneos` responde `{estado, mensaje, ficha, puntosOtorgados}`. `ficha` = `productoId, codigoQR, nombreProducto, descripcion, marca, materialPrincipal, categoriaId, tipoResiduo, condicionMaterial, colorCaneca, instrucciones[], recomendaciones[], recomendacionGeneral`. Las `instrucciones` ya son las de disposición y las `recomendaciones` las de preparación: **no hace falta** `/productos/{id}/instrucciones`.
+- `colorCaneca` ∈ Blanca/Verde/Negra; `condicionMaterial` ∈ RECICLABLE/REUTILIZABLE/COMPOSTABLE/NO_APROVECHABLE. Código vacío → estado `BUSCANDO`. Repetir el mismo `idOperacion` devuelve la ficha con `puntosOtorgados: 0` (no duplica).
+- Los tests simulan `fetch` con claves «MÉTODO /ruta» sin el prefijo `/api/v1` y `navigator.geolocation` con `Object.defineProperty`.
+- La primera corrida de e2e a veces agota los 60 s de arranque de los servidores (arranque en frío de `uv`/vite); la segunda pasa.
+
+Resultado: cumplido (02-dic-2026, Sonnet; el PC no respondía, se trabajó en el Mac). `escaneo.test.tsx` 7/7 (rojo 7/7 antes), `pnpm test` 32/32, `pnpm e2e --reporter=line` 18/18 (incluye `escaneo.spec.ts` 2/2), `pnpm lint` limpio, `pnpm build` ok (html5-qrcode en su propio chunk por el import dinámico). Archivos: `src/escaneo/{useEscaneo.ts,EscanerQR.tsx,FichaResiduo.tsx,PuntosRecomendados.tsx}`, `src/pantallas/Inicio.tsx`, `src/api/ClienteAPI.ts` (tipos `FichaResiduo`/`ResultadoEscaneo`), `src/estilos.css`, `scripts/qr-demo.mjs` → `docs/qr-demo.pdf`. Pruebas sin cambios. Falta solo la prueba en el celular de Eduardo.
+
+Prompt:
+```text
+Modelo: Sonnet. Sesión S5b de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S5b juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, en la rama s5-escaner (las pruebas ya están escritas y en rojo: hazlas pasar sin cambiarlas salvo error evidente). Frontend en juanes/ecoscan/frontend. Plugins/MCP: ninguno.
 Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
 ```
 Después: **S6**
