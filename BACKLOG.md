@@ -253,11 +253,11 @@ Resultado: cumplido en código (02-dic-2026, Opus, en el Mac): con `admin@ecosca
 
 ### S9b — Cierre del frontend y demo · **Sonnet** · rama `s9-admin-web` · ~40k · plugins: ninguno (Chrome solo si hace falta revisar Render)
 Se espera: la rama del panel queda fusionada en `develop` con todas las suites en verde, publicada en Render, y hay un guion de demo en `docs/demo.md` con las URLs; Eduardo recorre en el celular registro → escaneo → ficha → mapa → perfil y la pestaña Admin.
-- [ ] [test] Suite completa en verde — `cd backend && uv run pytest -q`, `cd frontend && pnpm test && pnpm e2e --reporter=line && pnpm lint && pnpm build`; anotar números en Resultado
-- [ ] [revisión] Revisión visual del panel en 390 px y escritorio — `pnpm dev` + Playwright o navegador: pestaña Admin, formulario de producto, QR e impresión (vista previa de impresión deja solo la tarjeta), formulario de punto con el mapa; sin scroll horizontal (`document.documentElement.scrollWidth <= innerWidth`) y legible en modo oscuro; corregir en `src/estilos.css`
+- [x] [test] Suite completa en verde — `cd backend && uv run pytest -q`, `cd frontend && pnpm test && pnpm e2e --reporter=line && pnpm lint && pnpm build`; anotar números en Resultado (hecho: pytest 149 ok + 5 omitidas, Vitest 58/58, e2e 24/24, lint y build limpios)
+- [x] [revisión] Revisión visual del panel en 390 px y escritorio — `pnpm dev` + Playwright o navegador: pestaña Admin, formulario de producto, QR e impresión (vista previa de impresión deja solo la tarjeta), formulario de punto con el mapa; sin scroll horizontal (`document.documentElement.scrollWidth <= innerWidth`) y legible en modo oscuro; corregir en `src/estilos.css` (hecho: Playwright en 390 y 1280, claro y oscuro; sin desborde en ningún caso, impresión deja solo la tarjeta; corregido el borde de la muestra «Caneca negra», invisible en oscuro)
 - [ ] [código] Fusionar `s9-admin-web` en `develop` y subir `develop`; pedir a Eduardo `git push origin develop:main` (Render redespliega)
 - [ ] [revisión] Humo contra Render — `ECOSCAN_URL_DESPLIEGUE=https://ecoscan-api-bv4e.onrender.com uv run pytest -q tests/despliegue -s` y abrir el frontend publicado: entrar como admin, crear un producto de prueba y escanearlo como ciudadano
-- [ ] [doc] Guion de la demo — `docs/demo.md`: URLs (frontend y API de Render, `/docs`), cuentas (admin y ciudadano de prueba), QR impresos (`docs/qr-demo.pdf`) y pasos: registro → escaneo → ficha → mapa → perfil → Admin crea producto → se escanea
+- [x] [doc] Guion de la demo — `docs/demo.md`: URLs (frontend y API de Render, `/docs`), cuentas (admin y ciudadano de prueba), QR impresos (`docs/qr-demo.pdf`) y pasos: registro → escaneo → ficha → mapa → perfil → Admin crea producto → se escanea (hecho; falta poner la URL del frontend de Render, marcada XXXX)
 - [ ] [revisión] Recorrido en el celular — preguntar a Eduardo si lo hizo y anotar lo que encontró
 
 Prompt:
