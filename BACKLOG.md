@@ -3,7 +3,7 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S3 en curso**: repo `edu-delahoz/ecoscan` (privado) creado, `develop` con S2+S3 subida; falta crear `main` en GitHub y desplegar el Blueprint en Render (pasos manuales de Eduardo, ver S3).
+Estado: 02-dic-2026, **S3 en curso**: repo `edu-delahoz/ecoscan` (privado) creado, `develop` con S2+S3 subida; `main` creada en GitHub; falta desplegar el Blueprint en Render (pasos manuales de Eduardo, ver S3).
 - Para retomar (2026-12-02): la API ya guarda los datos en una base de datos de verdad (un archivo SQLite en local, PostgreSQL cuando se le da la URL) y se probó que no se pierden al reiniciar. Toda la suite pasa contra los dos motores. Lo siguiente es subir el código a GitHub y desplegar en Render; antes hay que preguntar a Eduardo en qué cuenta de GitHub va. Nada roto.
 
 Decisiones de S2: las migraciones se aplican al arrancar la app (no hace falta `alembic upgrade` aparte en Render); columnas en camelCase como en el código; la memoria se queda para pruebas rápidas (`ECOSCAN_URL_BD=memoria`).
@@ -44,7 +44,7 @@ Notas S3 (02-dic-2026, Opus):
 - Repo: `https://github.com/edu-delahoz/ecoscan` (privado). `develop` = S2+S3 (fast-forward), subidas también `s2-base-datos` y `s3-despliegue`. **`main` no se subió**: el hook `guardia-ramas` prohíbe push directo a `main`, y en un repo nuevo `main` no existe para abrir PR. Falta que Eduardo lo cree (ver casilla añadida).
 - Blueprint: `render.yaml` en la raíz, región `virginia` (la más cercana a Colombia), `healthCheckPath: /salud`, `PYTHON_VERSION=3.12.8` + `backend/.python-version`. Start con `.venv/bin/uvicorn …` en vez de `uv run --no-sync`, para no depender de que `uv` siga instalado en el runtime. Build+start simulados en copia limpia sin dev: `/salud` ok.
 - Plan gratis (docs de Render, consultadas 02-dic-2026): el **PostgreSQL gratis caduca a los 30 días** de creado (+14 días de gracia para pasar a pago; luego se borra con los datos) → crearlo ≤ 30 días antes de la exposición, o pasarlo a pago. El **web service gratis se duerme tras 15 min** sin tráfico y tarda ~1 min en despertar → abrir `/salud` unos minutos antes de exponer. 750 h gratis/mes por workspace.
-- [ ] [infra] Crear `main` en GitHub desde `develop` (añadido en S3) — Eduardo, en su terminal: `cd juanes/ecoscan && git push origin develop:main` (el hook solo frena a Claude); o desplegar desde `develop` cambiando la rama en Render
+- [x] [infra] Crear `main` en GitHub desde `develop` (añadido en S3; hecho por Eduardo el 02-dic-2026) — Eduardo, en su terminal: `cd juanes/ecoscan && git push origin develop:main` (el hook solo frena a Claude); o desplegar desde `develop` cambiando la rama en Render
 - [ ] [infra] Desplegar el Blueprint (añadido en S3) — Eduardo: Render → New → Blueprint → repo `edu-delahoz/ecoscan` (dar acceso a la app de Render en GitHub), rama `main`; rellenar `ECOSCAN_ADMIN_CLAVE`; esperar el primer deploy y pasar la URL `https://….onrender.com`
 - [ ] [prueba] Humo contra Render en verde y datos tras redesplegar — `ECOSCAN_URL_DESPLIEGUE=https://….onrender.com uv run pytest -q tests/despliegue`; redesplegar y volver a correrla con `ECOSCAN_CORREO_HUMO=<correo impreso con -s>` (el usuario debe seguir iniciando sesión); anotar la URL aquí
 
