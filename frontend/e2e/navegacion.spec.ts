@@ -2,13 +2,15 @@ import { expect, test } from '@playwright/test'
 import { rutas } from '../src/rutas'
 import { entrarComo } from './apoyo'
 
-// Recorre el catálogo: cada ruta con `pestana` debe aparecer en la barra inferior y llevar a su pantalla.
-const pestanas = rutas.filter((r) => r.pestana)
+// Recorre el catálogo: cada ruta con `pestana` debe aparecer en la barra inferior y llevar a su pantalla
+// (las soloAdmin solo para el administrador; e2e/admin.spec.ts entra por la pestaña Admin).
+const pestanas = rutas.filter((r) => r.pestana && !r.soloAdmin)
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-test('el catálogo declara las tres pestañas de la barra inferior', () => {
+test('el catálogo declara las pestañas de la barra inferior', () => {
   expect(pestanas.map((r) => r.pestana)).toEqual(['Escanear', 'Mapa', 'Perfil'])
+  expect(rutas.filter((r) => r.pestana && r.soloAdmin).map((r) => r.pestana)).toEqual(['Admin'])
 })
 
 test('la barra inferior lleva a cada pestaña sin scroll horizontal', async ({ page, request }) => {

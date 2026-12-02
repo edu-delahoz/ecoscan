@@ -1,11 +1,23 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Productos } from '../admin/Productos'
+import { Puntos } from '../admin/Puntos'
 
-/** Pantalla provisional del administrador; las herramientas llegan en S7. */
+const SECCIONES = { productos: 'Productos', puntos: 'Puntos de reciclaje' } as const
+type Seccion = keyof typeof SECCIONES
+
+/** Pestaña Admin (solo administrador): catálogo de productos con sus instrucciones y puntos de reciclaje. */
 export function Administracion() {
+  const [seccion, setSeccion] = useState<Seccion>('productos')
   return (
-    <main>
+    <main className="administracion">
       <h1>Administración</h1>
-      <p><Link to="/perfil">Volver al perfil</Link></p>
+      <nav aria-label="Secciones de administración" className="selector-seccion">
+        {(Object.keys(SECCIONES) as Seccion[]).map((s) => (
+          <button key={s} type="button" aria-pressed={seccion === s} className={seccion === s ? '' : 'secundario'}
+            onClick={() => setSeccion(s)}>{SECCIONES[s]}</button>
+        ))}
+      </nav>
+      {seccion === 'productos' ? <Productos /> : <Puntos />}
     </main>
   )
 }

@@ -137,3 +137,37 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .historial .puntos { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; color: var(--verde); }
 .historial .sin-puntos { color: var(--texto-suave); font-weight: 400; font-size: 0.85rem; }
 .aviso-error { display: grid; gap: 0.5rem; justify-items: start; }
+
+/* Panel de administración */
+.administracion { display: grid; gap: 1rem; padding: 1rem; max-width: 48rem; margin: 0 auto; }
+.administracion h1 { margin: 0; }
+.selector-seccion { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.seccion-admin { display: grid; gap: 0.75rem; }
+.busqueda { grid-template-columns: 1fr auto; }
+.panel-admin { display: grid; gap: 0.75rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 0.8rem; padding: 1rem; min-width: 0; }
+.panel-admin h2 { margin: 0; font-size: 1.1rem; }
+select, textarea { font: inherit; padding: 0.7rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); min-height: 2.75rem; }
+textarea { resize: vertical; }
+input:disabled { opacity: 0.7; }
+.lista-admin { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.lista-admin > li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: 0.6rem; padding: 0.6rem 0.8rem; }
+.lista-admin > li > div { display: grid; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.lista-admin > li > div p { margin: 0; }
+.lista-admin > li > form { flex: 1; }
+.etiqueta-tipo { font-size: 0.75rem; font-weight: 600; color: var(--verde-fuerte); text-transform: uppercase; }
+.acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.categorias-punto { border: 1px solid var(--borde); border-radius: 0.6rem; display: grid; gap: 0.25rem; }
+.casilla { display: flex; align-items: center; gap: 0.5rem; color: var(--texto); }
+.casilla input { min-height: auto; width: 1.2rem; height: 1.2rem; }
+.coordenadas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.coordenadas input { min-width: 0; }
+.tarjeta-qr { display: grid; justify-items: center; gap: 0.5rem; }
+.qr-imprimible { margin: 0; display: grid; justify-items: center; gap: 0.25rem; background: #fff; color: #1c2b1e; padding: 0.75rem; border-radius: 0.6rem; }
+.qr-imprimible .qr { width: 12rem; height: 12rem; }
+.qr-imprimible .qr svg { width: 100%; height: 100%; }
+.qr-imprimible figcaption { display: grid; text-align: center; }
+@media print {
+  body * { visibility: hidden; }
+  .qr-imprimible, .qr-imprimible * { visibility: visible; }
+  .qr-imprimible { position: absolute; left: 0; top: 0; }
+}

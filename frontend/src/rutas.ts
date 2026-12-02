@@ -11,7 +11,7 @@ export interface Ruta {
   titulo: string
   privada: boolean
   soloAdmin: boolean
-  /** Etiqueta en la barra inferior; solo las rutas que la tienen aparecen ahí (en este orden). */
+  /** Etiqueta en la barra inferior; solo las rutas que la tienen aparecen ahí (en este orden; las soloAdmin, solo al administrador). */
   pestana?: string
 }
 
@@ -21,7 +21,7 @@ export const rutas: readonly Ruta[] = [
   { id: 'inicio', ruta: '/', titulo: 'Inicio', privada: true, soloAdmin: false, pestana: 'Escanear' },
   { id: 'mapa', ruta: '/mapa', titulo: 'Mapa', privada: true, soloAdmin: false, pestana: 'Mapa' },
   { id: 'perfil', ruta: '/perfil', titulo: 'Perfil', privada: true, soloAdmin: false, pestana: 'Perfil' },
-  { id: 'administracion', ruta: '/admin', titulo: 'Administración', privada: true, soloAdmin: true },
+  { id: 'administracion', ruta: '/admin', titulo: 'Administración', privada: true, soloAdmin: true, pestana: 'Admin' },
 ]
 
 export const RUTA_ENTRAR = '/entrar'
