@@ -1,6 +1,6 @@
 import { divIcon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { MapContainer, Marker, TileLayer } from 'react-leaflet'
+import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
 import type { PuntoReciclaje } from '../api/ClienteAPI'
 import { COLOR_CANECA, canecasDe } from './categorias'
 import type { Ubicacion } from './ubicacion'
@@ -18,14 +18,28 @@ function iconoDe(punto: PuntoReciclaje) {
 
 const iconoUsuario = divIcon({ className: 'marcador-usuario', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] })
 
-interface Props { centro: Ubicacion; puntos: PuntoReciclaje[]; alElegir: (punto: PuntoReciclaje) => void }
+type Coordenadas = { latitud: number; longitud: number }
+
+interface Props {
+  centro: Ubicacion
+  puntos: PuntoReciclaje[]
+  alElegir: (punto: PuntoReciclaje) => void
+  /** Si se da, tocar el mapa devuelve esas coordenadas (el panel de administración elige así la ubicación de un punto). */
+  alTocarMapa?: (coordenadas: Coordenadas) => void
+}
+
+function EscucharToques({ alTocarMapa }: { alTocarMapa: (coordenadas: Coordenadas) => void }) {
+  useMapEvents({ click: ({ latlng }) => alTocarMapa({ latitud: latlng.lat, longitud: latlng.lng }) })
+  return null
+}
 
 /** Mapa de Medellín con teselas de OpenStreetMap y un marcador por punto de reciclaje. */
-export function GestorMapa({ centro, puntos, alElegir }: Props) {
+export function GestorMapa({ centro, puntos, alElegir, alTocarMapa }: Props) {
   return (
     <section aria-label="Mapa de puntos de reciclaje" className="mapa">
       <MapContainer center={[centro.latitud, centro.longitud]} zoom={13} scrollWheelZoom className="lienzo-mapa">
         <TileLayer attribution={ATRIBUCION} url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {alTocarMapa && <EscucharToques alTocarMapa={alTocarMapa} />}
         {!centro.aproximada && (
           <Marker position={[centro.latitud, centro.longitud]} icon={iconoUsuario} title="Tu ubicación" interactive={false} keyboard={false} />
         )}

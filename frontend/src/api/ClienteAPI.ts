@@ -20,8 +20,10 @@ export interface PuntoReciclajeEntrada {
   nombre: string; direccion: string; latitud: number; longitud: number; horariosAtencion: string; categoriasAceptadas: number[]
 }
 export interface PuntoReciclaje extends PuntoReciclajeEntrada { id: number; distanciaKm?: number }
+export type PuntoReciclajeActualizacion = Partial<PuntoReciclajeEntrada>
 export type CondicionMaterial = 'RECICLABLE' | 'REUTILIZABLE' | 'COMPOSTABLE' | 'NO_APROVECHABLE'
 export type ColorCaneca = 'Blanca' | 'Verde' | 'Negra'
+export interface Categoria { id: number; nombre: string; descripcion: string; colorCaneca: ColorCaneca; condicion: CondicionMaterial }
 /** Ficha que arma el backend (dominio/ficha_residuo.py). */
 export interface FichaResiduo {
   productoId: number; codigoQR: string; nombreProducto: string; descripcion: string; marca: string; materialPrincipal: string
@@ -45,7 +47,7 @@ export interface Progreso {
 }
 export interface ConsultaHistorial { codigoLeido: string; productoId: number | null; fechaHora: string }
 
-// --- Tabla de endpoints (S4–S7) ---
+// --- Tabla de endpoints (S4–S8) ---
 type Metodo = 'GET' | 'POST' | 'PUT'
 export const PREFIJO_API = '/api/v1'
 
@@ -57,6 +59,7 @@ export const endpoints = {
   productoPorId: { metodo: 'GET', ruta: '/productos/{productoId}' },
   instruccionesDeProducto: { metodo: 'GET', ruta: '/productos/{productoId}/instrucciones' },
   puntosParaProducto: { metodo: 'GET', ruta: '/productos/{productoId}/puntos-reciclaje' },
+  categorias: { metodo: 'GET', ruta: '/categorias' },
   puntosReciclaje: { metodo: 'GET', ruta: '/puntos-reciclaje' },
   puntosCercanos: { metodo: 'GET', ruta: '/puntos-reciclaje/cercanos' },
   puntoReciclaje: { metodo: 'GET', ruta: '/puntos-reciclaje/{puntoId}' },
@@ -64,11 +67,13 @@ export const endpoints = {
   ecoPuntos: { metodo: 'GET', ruta: '/perfil/ecopuntos' },
   progreso: { metodo: 'GET', ruta: '/perfil/progreso' },
   historial: { metodo: 'GET', ruta: '/perfil/historial' },
+  listarProductos: { metodo: 'GET', ruta: '/admin/productos' },
   registrarProducto: { metodo: 'POST', ruta: '/admin/productos' },
   actualizarProducto: { metodo: 'PUT', ruta: '/admin/productos/{productoId}' },
   registrarInstruccion: { metodo: 'POST', ruta: '/admin/productos/{productoId}/instrucciones' },
   actualizarInstruccion: { metodo: 'PUT', ruta: '/admin/instrucciones/{instruccionId}' },
   registrarPunto: { metodo: 'POST', ruta: '/admin/puntos-reciclaje' },
+  actualizarPunto: { metodo: 'PUT', ruta: '/admin/puntos-reciclaje/{puntoId}' },
 } as const satisfies Record<string, { metodo: Metodo; ruta: string }>
 
 type NombreEndpoint = keyof typeof endpoints
@@ -152,6 +157,7 @@ export class ClienteAPI {
     this.llamar<PuntoReciclaje[]>('puntosParaProducto', {
       ruta: { productoId }, consulta: { latitud, longitud, ...(radioKm ? { radioKm } : {}) },
     })
+  categorias = () => this.llamar<Categoria[]>('categorias')
 
   // Puntos de reciclaje
   puntosReciclaje = () => this.llamar<PuntoReciclaje[]>('puntosReciclaje')
@@ -166,6 +172,8 @@ export class ClienteAPI {
   historial = () => this.llamar<ConsultaHistorial[]>('historial')
 
   // Administración
+  listarProductos = (busqueda?: string) =>
+    this.llamar<ProductoSalida[]>('listarProductos', { consulta: busqueda ? { busqueda } : {} })
   registrarProducto = (datos: ProductoEntrada) => this.llamar<ProductoSalida>('registrarProducto', { cuerpo: datos })
   actualizarProducto = (productoId: number, datos: ProductoActualizacion) =>
     this.llamar<ProductoSalida>('actualizarProducto', { ruta: { productoId }, cuerpo: datos })
@@ -174,4 +182,6 @@ export class ClienteAPI {
   actualizarInstruccion = (instruccionId: number, datos: Partial<InstruccionEntrada>) =>
     this.llamar<InstruccionSalida>('actualizarInstruccion', { ruta: { instruccionId }, cuerpo: datos })
   registrarPunto = (datos: PuntoReciclajeEntrada) => this.llamar<PuntoReciclaje>('registrarPunto', { cuerpo: datos })
+  actualizarPunto = (puntoId: number, datos: PuntoReciclajeActualizacion) =>
+    this.llamar<PuntoReciclaje>('actualizarPunto', { ruta: { puntoId }, cuerpo: datos })
 }
