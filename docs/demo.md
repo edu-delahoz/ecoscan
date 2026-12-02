@@ -4,7 +4,7 @@
 
 | Qué | URL |
 | --- | --- |
-| App web (Render, `ecoscan-web`) | `https://ecoscan-web-XXXX.onrender.com` ← completar con la URL que muestra Render |
+| App web (Render, `ecoscan-web`) | https://ecoscan-web-0245.onrender.com |
 | API (Render, `ecoscan-api`) | https://ecoscan-api-bv4e.onrender.com |
 | Documentación interactiva de la API | https://ecoscan-api-bv4e.onrender.com/docs |
 
