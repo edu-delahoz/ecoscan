@@ -3,7 +3,10 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S3 en curso**: repo `edu-delahoz/ecoscan` (privado) creado, `develop` con S2+S3 subida; falta crear `main` en GitHub y desplegar el Blueprint en Render (pasos manuales de Eduardo, ver S3).
+Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Falta la prueba en el celular con `docs/qr-demo.pdf` (Eduardo). Sigue **S6**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+- Para retomar (2026-12-02): el escaneo ya funciona de punta a punta: desde Inicio se abre la cámara o se escribe el código, se ve la ficha del residuo con sus EcoPuntos y los puntos de reciclaje cercanos. Todo quedó en develop con las pruebas en verde, pero aún no se ha subido. Falta que Eduardo lo pruebe en el celular con los QR impresos de docs/qr-demo.pdf; después sigue el mapa de puntos de reciclaje.
+- Para retomar (2026-12-02): la app ya tiene su barra inferior de celular (Escanear, Mapa, Perfil), se puede instalar como app y está lista para publicarse en Render en cuanto Eduardo suba `develop` a `main`. Del escáner de QR solo están escritas las pruebas, que fallan porque aún no existe la pantalla; lo siguiente es construir el escáner, la ficha del residuo y los puntos cercanos hasta que pasen. Nada roto fuera de esas pruebas.
+- Para retomar (2026-12-02): ya existe la app web en la carpeta frontend: se puede crear cuenta, entrar y salir contra la API, y las pantallas privadas mandan al login. Por ahora es una página sencilla sin diseño; lo siguiente es darle la barra inferior de celular, hacerla instalable y publicarla en Render. No hay nada roto.
 - Para retomar (2026-12-02): la API ya guarda los datos en una base de datos de verdad (un archivo SQLite en local, PostgreSQL cuando se le da la URL) y se probó que no se pierden al reiniciar. Toda la suite pasa contra los dos motores. Lo siguiente es subir el código a GitHub y desplegar en Render; antes hay que preguntar a Eduardo en qué cuenta de GitHub va. Nada roto.
 
 Decisiones de S2: las migraciones se aplican al arrancar la app (no hace falta `alembic upgrade` aparte en Render); columnas en camelCase como en el código; la memoria se queda para pruebas rápidas (`ECOSCAN_URL_BD=memoria`).
@@ -32,11 +35,11 @@ Resultado: cumplido. Los datos viven en `backend/ecoscan.db` y sobreviven al rei
 
 Después: **S3**
 
-## S3 — Despliegue en Render · abierta (Sonnet)
+## S3 — Despliegue en Render · cerrada (Opus) · ramas `s3-despliegue` → `develop` → `main`
 Se espera: la API responde en una URL pública de Render, con `/docs` y con los datos en el PostgreSQL de Render. Se comprueba con `tests/despliegue/test_humo.py` en verde apuntando a esa URL y viendo que un usuario registrado sigue tras un redespliegue.
 
 - [x] [prueba] Primero, prueba de humo del despliegue, viéndola fallar — `backend/tests/despliegue/test_humo.py`, se salta si no hay `ECOSCAN_URL_DESPLIEGUE`; con ella: `/salud` 200, `/docs` 200, registro con correo aleatorio 201, sesión 200, `POST /api/v1/escaneos` con `QR-001` da la ficha; contra `http://localhost:8000` sin servidor debe fallar (anotar cuántas)
-- [-] [revisión] Dónde vive el código — preguntar a Eduardo en qué cuenta de GitHub se sube `juanes/ecoscan` (Render despliega desde GitHub); fusionar `s2-base-datos` en `develop` (y `main` para Render), crear el repo y `git push`
+- [x] [revisión] Dónde vive el código — preguntar a Eduardo en qué cuenta de GitHub se sube `juanes/ecoscan` (Render despliega desde GitHub); fusionar `s2-base-datos` en `develop` (y `main` para Render), crear el repo y `git push`
 - [x] [infra] Blueprint de Render — `render.yaml` en la raíz: web service Python con `rootDir: backend`, build `pip install uv && uv sync --frozen --no-dev`, start `uv run --no-sync uvicorn ecoscan.main:app --host 0.0.0.0 --port $PORT` (las migraciones ya corren al arrancar, ver `contenedor.py`), base PostgreSQL con `ECOSCAN_URL_BD` desde `fromDatabase.connectionString`; `ECOSCAN_CLAVE_JWT` con `generateValue: true` y `ECOSCAN_ADMIN_CLAVE` con `sync: false`; fijar Python ≥ 3.11 (`.python-version` o `PYTHON_VERSION`)
 - [x] [revisión] Avisar que el PostgreSQL gratis de Render caduca (comprobar plazo vigente en la documentación) y que el servicio gratis se duerme tras inactividad (primer pedido lento, importa el día de la exposición)
 Notas S3 (02-dic-2026, Opus):
@@ -44,13 +47,166 @@ Notas S3 (02-dic-2026, Opus):
 - Repo: `https://github.com/edu-delahoz/ecoscan` (privado). `develop` = S2+S3 (fast-forward), subidas también `s2-base-datos` y `s3-despliegue`. **`main` no se subió**: el hook `guardia-ramas` prohíbe push directo a `main`, y en un repo nuevo `main` no existe para abrir PR. Falta que Eduardo lo cree (ver casilla añadida).
 - Blueprint: `render.yaml` en la raíz, región `virginia` (la más cercana a Colombia), `healthCheckPath: /salud`, `PYTHON_VERSION=3.12.8` + `backend/.python-version`. Start con `.venv/bin/uvicorn …` en vez de `uv run --no-sync`, para no depender de que `uv` siga instalado en el runtime. Build+start simulados en copia limpia sin dev: `/salud` ok.
 - Plan gratis (docs de Render, consultadas 02-dic-2026): el **PostgreSQL gratis caduca a los 30 días** de creado (+14 días de gracia para pasar a pago; luego se borra con los datos) → crearlo ≤ 30 días antes de la exposición, o pasarlo a pago. El **web service gratis se duerme tras 15 min** sin tráfico y tarda ~1 min en despertar → abrir `/salud` unos minutos antes de exponer. 750 h gratis/mes por workspace.
-- [ ] [infra] Crear `main` en GitHub desde `develop` (añadido en S3) — Eduardo, en su terminal: `cd juanes/ecoscan && git push origin develop:main` (el hook solo frena a Claude); o desplegar desde `develop` cambiando la rama en Render
-- [ ] [infra] Desplegar el Blueprint (añadido en S3) — Eduardo: Render → New → Blueprint → repo `edu-delahoz/ecoscan` (dar acceso a la app de Render en GitHub), rama `main`; rellenar `ECOSCAN_ADMIN_CLAVE`; esperar el primer deploy y pasar la URL `https://….onrender.com`
-- [ ] [prueba] Humo contra Render en verde y datos tras redesplegar — `ECOSCAN_URL_DESPLIEGUE=https://….onrender.com uv run pytest -q tests/despliegue`; redesplegar y volver a correrla con `ECOSCAN_CORREO_HUMO=<correo impreso con -s>` (el usuario debe seguir iniciando sesión); anotar la URL aquí
+- [x] [infra] Crear `main` en GitHub desde `develop` (añadido en S3; hecho por Eduardo el 02-dic-2026) — Eduardo, en su terminal: `cd juanes/ecoscan && git push origin develop:main` (el hook solo frena a Claude); o desplegar desde `develop` cambiando la rama en Render
+- [x] [infra] Desplegar el Blueprint (añadido en S3; hecho por Eduardo, URL https://ecoscan-api-bv4e.onrender.com) — Eduardo: Render → New → Blueprint → repo `edu-delahoz/ecoscan` (dar acceso a la app de Render en GitHub), rama `main`; rellenar `ECOSCAN_ADMIN_CLAVE`; esperar el primer deploy y pasar la URL `https://….onrender.com`
+- [x] [prueba] Humo contra Render en verde y datos tras redesplegar — `ECOSCAN_URL_DESPLIEGUE=https://….onrender.com uv run pytest -q tests/despliegue`; redesplegar y volver a correrla con `ECOSCAN_CORREO_HUMO=<correo impreso con -s>` (el usuario debe seguir iniciando sesión); anotar la URL aquí
+
+Resultado: cumplido. API pública en **https://ecoscan-api-bv4e.onrender.com** (`/docs`, admin `admin@ecoscan.co` con la clave que Eduardo puso en `ECOSCAN_ADMIN_CLAVE`). Humo contra Render 2/2; tras un *Manual Deploy* el usuario `humo-66a52f2d44@ecoscan.co` sigue iniciando sesión (3/3), así que los datos viven en el PostgreSQL `ecoscan-bd` (región virginia). La base gratis caduca el **01-ene-2027** (+14 días de gracia): si la exposición es después, recrearla o pasarla a pago. El servicio se duerme tras 15 min: abrir `/salud` antes de exponer.
 
 Prompt:
 ```text
 Proyecto EcoScan: lee juanes/ecoscan/BACKLOG.md y ejecuta la sesión S3 (despliegue en Render) casilla por casilla, con la prueba de humo primero.
 Backend en juanes/ecoscan/backend (FastAPI, uv, SQLAlchemy + Alembic; ECOSCAN_URL_BD elige la base). Plugins/MCP: ninguno (Chrome solo si hace falta revisar el panel de Render).
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+
+Después: **S4**
+
+## H2 — Frontend web móvil
+Historia: Como ciudadano de Medellín, quiero usar EcoScan desde el navegador de mi celular, para escanear un producto, saber cómo desecharlo, encontrar dónde llevarlo y ver mis EcoPuntos.
+
+Decisiones (02-dic-2026, con Eduardo): **web móvil (PWA)** con React + Vite + TypeScript en `juanes/ecoscan/frontend`, desplegada como *static site* en el mismo `render.yaml` (HTTPS de Render = cámara y GPS en el celular, sin tiendas). Incluye un **panel de administrador** sencillo. La exposición es **antes del 01-ene-2027** (la base gratis actual aguanta). Mapa con Leaflet + OpenStreetMap (sin clave). Nombres en español y camelCase; los módulos de presentación llevan los nombres del documento de diseño: `AplicacionEcoQR`, `ClienteAPI`, `EscanerQR`, `GestorMapa`.
+Pruebas: Vitest + Testing Library (unitarias), Playwright (e2e contra el backend local con `ECOSCAN_URL_BD=memoria`). Lo pesado (e2e) en el PC (`ssh pceduardo`) si responde; si no, en el Mac. Ramas: una por sesión desde `develop`; `main` la empuja Eduardo (`git push origin develop:main`).
+
+### S4 — Base del frontend: cliente de la API y sesión · **Opus** · rama `s4-frontend-base` · ~70k · plugins: ninguno
+Se espera: en local, `pnpm dev` abre la app; se puede registrar, iniciar sesión y cerrar sesión contra el backend, y las pantallas privadas mandan al login. Se comprueba con `pnpm test` y `pnpm e2e` en verde, incluidas las pruebas transversales que recorren solas el catálogo de rutas.
+- [x] [test] Pruebas transversales que cubren solas cada pantalla nueva — `frontend/e2e/permisos.spec.ts`: recorre `src/rutas.ts` (catálogo único de rutas con `privada`/`soloAdmin`) y comprueba: sin sesión → `/entrar`; ciudadano en ruta `soloAdmin` → inicio; admin entra. `frontend/src/api/ClienteAPI.contrato.test.ts`: cada endpoint que declara `ClienteAPI` existe en el `openapi.json` del backend (generado con `uv run python -c` a `frontend/src/api/openapi.json`). Verlas fallar (no existe el proyecto) y anotar cuántas
+- [x] [test] Pruebas de sesión — `src/sesion/sesion.test.tsx`: registro 201 guarda token, 409 muestra «correo ya registrado», 401 en sesión muestra error, cerrar sesión borra el token; `e2e/sesion.spec.ts`: registrar → inicio → recargar sigue con sesión → salir
+- [x] Proyecto React listo para trabajar — `frontend/` con Vite + React + TS, pnpm, Vitest + Testing Library, Playwright (`playwright.config.ts` levanta `uvicorn` con `ECOSCAN_URL_BD=memoria` y `vite`), ESLint; `VITE_URL_API` (por defecto `http://localhost:8000`); `.gitignore` con `node_modules`, `dist`
+- [x] Cliente único para hablar con la API — `src/api/ClienteAPI.ts`: `fetch` con token Bearer, errores tipados (`ErrorAPI` con estado y mensaje del backend), tipos de `esquemas.py`; métodos usados en S4–S7 declarados en una tabla `endpoints` (la que lee la prueba de contrato)
+- [x] Registrarse, entrar y salir — `src/sesion/` (contexto con token en `localStorage` en try/catch, rol del JWT), pantallas `Entrar.tsx` y `Registro.tsx`, `RutaPrivada` que lee `rutas.ts`; pruebas anteriores en verde
+- [x] [test] Suite en verde — `pnpm test`, `pnpm e2e --reporter=line`, `pnpm lint`; anotar números en Resultado
+
+Notas S4 (02-dic-2026, Opus):
+- Rojo antes de implementar: Vitest 2/2 archivos fallaban (no existían `ClienteAPI` ni `Aplicacion`), `permisos.spec` no cargaba (faltaba `src/rutas`) y `sesion.spec` 2/2 fallaban.
+- `rutas.ts` lleva `id`, `ruta`, `titulo` (encabezado que buscan las pruebas), `privada`, `soloAdmin`. `Aplicacion.tsx` arma el enrutador desde el catálogo con `Record<IdRuta, Pantalla>`: una ruta nueva sin pantalla no compila. `/admin` es provisional (S7).
+- El registro no devuelve token en el backend: `registrarse` hace `POST /auth/registro` y luego `POST /auth/sesion`. 409 → «Correo ya registrado. ¿Quieres entrar?»; los demás errores muestran el `detalle` del backend.
+- `openapi.json` se regenera con `pnpm openapi` (usa `uv` en `../backend`); si el backend cambia una ruta, falla `ClienteAPI.contrato.test.ts`.
+- e2e usa puertos propios **8287** (API en memoria) y **5287** (vite): el 5180 lo ocupaba otro proyecto del Mac. Se corrió en el Mac (el PC no respondía).
+- TypeScript fijado a `~5.9`: typescript-eslint aún no admite TS 7.
+- Para S4b: en Render, `VITE_URL_API=https://ecoscan-api-bv4e.onrender.com` (el backend ya permite CORS `*`).
+
+Resultado: cumplido. `pnpm test` 25/25 (contrato 20 + sesión 5), `pnpm e2e --reporter=line` 8/8 (permisos 6 + sesión 2), `pnpm lint` y `tsc -b` limpios, `pnpm build` ok. Archivos: `frontend/` (`src/rutas.ts`, `src/api/ClienteAPI.ts`, `src/api/openapi.json`, `src/sesion/*`, `src/pantallas/*`, `src/Aplicacion.tsx`, `e2e/*`, configuración de Vite/Vitest/Playwright/ESLint/TS).
+
+Prompt:
+```text
+Sesión S4 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S4 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend nuevo en juanes/ecoscan/frontend (React + Vite + TS, pnpm); backend en juanes/ecoscan/backend (FastAPI, uv). Parte de la rama develop. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Después: **S4b**
+
+#### S4b — Esqueleto móvil, PWA y despliegue en Render · **Sonnet** · rama `s4-frontend-base` · ~50k · plugins: ninguno
+Se espera: la app se abre en el celular desde una URL de Render (`ecoscan-web…onrender.com`), con barra inferior (Escanear · Mapa · Perfil) y se puede «Añadir a pantalla de inicio». Se comprueba con `e2e/navegacion.spec.ts` en verde y abriéndola en el celular.
+- [x] [test] Navegación y diseño móvil — `e2e/navegacion.spec.ts` en viewport 390×844: la barra inferior lleva a cada pestaña de `rutas.ts`, sin scroll horizontal; el `manifest.webmanifest` responde y tiene nombre e iconos. Verla fallar (rojo: 4/4)
+- [x] Esqueleto de la app con barra inferior — `src/AplicacionEcoQR.tsx` (layout, barra inferior, cabecera con EcoPuntos placeholder), estilos con variables CSS y colores verdes de EcoScan, modo claro/oscuro
+- [x] Instalable como app en el celular — `vite-plugin-pwa`: manifest (nombre EcoScan, `display: standalone`, iconos 192/512), service worker solo para el shell (nunca cachear `/api`)
+- [ ] Publicar el frontend en Render — `render.yaml`: `type: web`, `runtime: static`, `name: ecoscan-web`, `rootDir: frontend`, build `corepack enable && pnpm install --frozen-lockfile && pnpm build`, `staticPublishPath: dist`, rewrite `/*` → `/index.html`, `VITE_URL_API` = URL del API; pedir a Eduardo `git push origin develop:main` y *Manual sync* del Blueprint; anotar la URL aquí — `render.yaml` listo (02-dic); falta el push a `main` y el *Manual sync*
+- [ ] [test] Comprobación en el celular — Eduardo abre la URL en su celular, entra y la añade a la pantalla de inicio; anotar el resultado
+
+Notas S4b (02-dic-2026, Opus; el PC no respondía, se corrió en el Mac):
+- `rutas.ts` gana `pestana` (Escanear · Mapa · Perfil); la barra la arma desde el catálogo y `navegacion.spec.ts` lo recorre. Rutas nuevas `/mapa` y `/perfil` con pantallas provisionales (S6/S7). «Salir» y el enlace a Administración pasaron a Perfil (se ajustaron `sesion.test.tsx` y `sesion.spec.ts`).
+- Las privadas van dentro de `AplicacionEcoQR` (ruta de diseño con `<Outlet/>`); `/entrar` y `/registro` quedan sin barra.
+- Manifest estático en `public/manifest.webmanifest` (así también lo sirve `vite dev`); `vite-plugin-pwa` con `manifest: false` solo genera el service worker del cascarón, sin caché en tiempo de ejecución (la API está en otro dominio). Iconos con `node scripts/iconos.mjs` (sin dependencias).
+- `package.json` fija `packageManager: pnpm@10.33.3` para que `corepack enable` funcione en Render. `tsconfig.node.json` incluye `DOM` (los `page.evaluate` de e2e).
+
+Después: **S5**
+
+### S5 — Escanear un QR y ver la ficha del residuo · **Sonnet** · rama `s5-escaner` · ~70k · plugins: ninguno
+Se espera: desde Inicio se abre la cámara, al leer `QR-001` se ve la ficha (producto, tipo de residuo, si es reciclable/reutilizable/compostable, instrucciones, preparación y puntos recomendados) y los EcoPuntos ganados. Cubre HU 1.1.1–2.3.1. Se comprueba con `e2e/escaneo.spec.ts` y probándolo en el celular con los QR impresos.
+- [x] [test] Escaneo y ficha — `src/escaneo/*.test.tsx`: código leído → `POST /escaneos` con `idOperacion` único; estado `IDENTIFICADO` pinta la ficha, `NO_REGISTRADO` muestra el aviso (FT-03) y deja seguir escaneando, sin red muestra reintentar sin duplicar puntos (mismo `idOperacion`); `e2e/escaneo.spec.ts` con entrada manual del código. Verlas fallar (rojo: Vitest 7/7 en `src/escaneo/escaneo.test.tsx`, e2e 2/2)
+- [-] Abrir el escáner desde Inicio — `src/escaneo/EscanerQR.tsx` con `html5-qrcode` (cámara trasera, se detiene al salir), botón «Escribir el código» como respaldo si no hay permiso de cámara (HU 1.1.1, 1.2.1, 1.2.2) → S5b
+- [-] Ficha del producto escaneado — `src/escaneo/FichaResiduo.tsx`: nombre, imagen/material, categoría con color, condición, instrucciones separadas en disposición y preparación (`/productos/{id}/instrucciones`), aviso «+10 EcoPuntos» (HU 1.3.1, 2.1.1, 2.1.2, 2.2.1, 2.2.2) → S5b
+- [-] Puntos recomendados desde la ficha — botón que pide la ubicación y llama `/productos/{id}/puntos-reciclaje`; lista con distancia; si no hay GPS, usar el centro de Medellín (HU 2.3.1) → S5b
+- [-] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs` genera `docs/qr-demo.pdf` (o PNG) con `QR-001`…`QR-003` y su nombre → S5b
+- [-] [test] Suite en verde y prueba en el celular con los QR impresos → S5b
+
+Prompt:
+```text
+Sesión S5 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S5 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S4 fusionada. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Resultado (parcial, 02-dic-2026, Opus): pruebas escritas y vistas fallar; la implementación pasa a S5b por contexto.
+
+#### S5b — continuación: escáner, ficha y puntos recomendados · **Sonnet** · rama `s5-escaner` · ~60k · plugins: ninguno
+Se espera: desde Inicio se abre la cámara (o se escribe el código), al leer `QR-001` se ve la ficha con «+10 EcoPuntos» y los puntos de reciclaje cercanos; un código desconocido avisa y deja seguir. Se comprueba con `src/escaneo/escaneo.test.tsx` 7/7, `e2e/escaneo.spec.ts` 2/2 y la suite completa en verde.
+- [x] Cálculo y envío del escaneo — `src/escaneo/useEscaneo.ts`: `idOperacion = crypto.randomUUID()` por escaneo nuevo; «Reintentar» reenvía el mismo cuerpo; estados listo/enviando/ficha/no registrado/sin red (`ErrorAPI` con estado 0). Tipar `FichaResiduo` y `ResultadoEscaneo` en `src/api/ClienteAPI.ts` con los campos reales (ver Notas S5)
+- [x] Abrir el escáner desde Inicio — `src/escaneo/EscanerQR.tsx` con `html5-qrcode` (import dinámico, `facingMode: 'environment'`, `stop()` al desmontar); botones «Abrir cámara» y «Escribir el código» (campo con etiqueta «Código del QR», botón «Ver ficha»); si se niega la cámara, pasar al modo escrito. Montarlo en `src/pantallas/Inicio.tsx`
+- [x] Ficha del producto escaneado — `src/escaneo/FichaResiduo.tsx`: `<article aria-label={nombreProducto}>` con tipo de residuo, condición en llano («Reciclable»…), «Caneca blanca/verde/negra» con su color, regiones con encabezado «Cómo desecharlo» (`instrucciones`) y «Antes de desecharlo» (`recomendaciones`, lista); `role="status"` «+N EcoPuntos» solo si `puntosOtorgados > 0`; `role="alert"` para no registrado («Escanear otro») y sin red («Reintentar»)
+- [x] Puntos recomendados desde la ficha — `src/escaneo/PuntosRecomendados.tsx`: botón «Ver puntos de reciclaje cercanos» → `navigator.geolocation` (si falla, 6.2442, -75.5812 y texto «Usamos el centro de Medellín») → `cliente.puntosParaProducto`; `<ul aria-label="Puntos de reciclaje cercanos">` con nombre, dirección y «0,98 km»
+- [x] [doc] QR imprimibles para la demo — `frontend/scripts/qr-demo.mjs`: `qrcode.toString(..., {type:'svg'})` de `QR-001`…`QR-003` con su nombre en una página HTML → `chromium` de `@playwright/test` → `page.pdf` a `docs/qr-demo.pdf`
+- [x] [test] Suite en verde — `pnpm test`, `pnpm e2e --reporter=line`, `pnpm lint`, `pnpm build`; anotar números en Resultado; fusionar en `develop` y pedir a Eduardo la prueba en el celular con los QR impresos (fusionado; la prueba en el celular queda pendiente de Eduardo)
+- [ ] [revisión] Prueba en el celular con `docs/qr-demo.pdf` impreso: abrir cámara, leer `QR-001`, ver ficha y puntos — la hace Eduardo (añadido en S5b)
+
+Notas S5 (02-dic-2026, Opus; el PC no respondía, se trabajó en el Mac):
+- `POST /escaneos` responde `{estado, mensaje, ficha, puntosOtorgados}`. `ficha` = `productoId, codigoQR, nombreProducto, descripcion, marca, materialPrincipal, categoriaId, tipoResiduo, condicionMaterial, colorCaneca, instrucciones[], recomendaciones[], recomendacionGeneral`. Las `instrucciones` ya son las de disposición y las `recomendaciones` las de preparación: **no hace falta** `/productos/{id}/instrucciones`.
+- `colorCaneca` ∈ Blanca/Verde/Negra; `condicionMaterial` ∈ RECICLABLE/REUTILIZABLE/COMPOSTABLE/NO_APROVECHABLE. Código vacío → estado `BUSCANDO`. Repetir el mismo `idOperacion` devuelve la ficha con `puntosOtorgados: 0` (no duplica).
+- Los tests simulan `fetch` con claves «MÉTODO /ruta» sin el prefijo `/api/v1` y `navigator.geolocation` con `Object.defineProperty`.
+- La primera corrida de e2e a veces agota los 60 s de arranque de los servidores (arranque en frío de `uv`/vite); la segunda pasa.
+
+Resultado: cumplido (02-dic-2026, Sonnet; el PC no respondía, se trabajó en el Mac). `escaneo.test.tsx` 7/7 (rojo 7/7 antes), `pnpm test` 32/32, `pnpm e2e --reporter=line` 18/18 (incluye `escaneo.spec.ts` 2/2), `pnpm lint` limpio, `pnpm build` ok (html5-qrcode en su propio chunk por el import dinámico). Archivos: `src/escaneo/{useEscaneo.ts,EscanerQR.tsx,FichaResiduo.tsx,PuntosRecomendados.tsx}`, `src/pantallas/Inicio.tsx`, `src/api/ClienteAPI.ts` (tipos `FichaResiduo`/`ResultadoEscaneo`), `src/estilos.css`, `scripts/qr-demo.mjs` → `docs/qr-demo.pdf`. Pruebas sin cambios. Falta solo la prueba en el celular de Eduardo.
+
+Prompt:
+```text
+Modelo: Sonnet. Sesión S5b de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S5b juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, en la rama s5-escaner (las pruebas ya están escritas y en rojo: hazlas pasar sin cambiarlas salvo error evidente). Frontend en juanes/ecoscan/frontend. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Después: **S6**
+
+### S6 — Mapa de puntos de reciclaje · **Sonnet** · rama `s6-mapa` · ~60k · plugins: ninguno
+Se espera: la pestaña Mapa muestra los puntos de reciclaje de Medellín, centra en la ubicación del usuario, lista los cercanos y al tocar uno se ve su detalle (dirección, horario, materiales). Cubre HU 3.1.1, 3.1.2, 3.2.1. Se comprueba con `e2e/mapa.spec.ts` en verde.
+- [ ] [test] Mapa y detalle — `src/mapa/*.test.tsx`: con geolocalización simulada llama `/puntos-reciclaje/cercanos?latitud&longitud&radioKm`; sin permiso usa el centro de Medellín y lo avisa; tocar un marcador abre el detalle de `/puntos-reciclaje/{id}`; `e2e/mapa.spec.ts` con `geolocation` de Playwright. Verlas fallar
+- [ ] Ver los puntos en el mapa — `src/mapa/GestorMapa.tsx` con `react-leaflet` + teselas OpenStreetMap (atribución visible), marcadores con color por categoría
+- [ ] Puntos cercanos en lista — panel inferior con los más cercanos y distancia, filtro de radio (1/3/5 km)
+- [ ] Detalle del punto de reciclaje — `src/mapa/DetallePunto.tsx`: nombre, dirección, horarios, categorías aceptadas, botón «Cómo llegar» (enlace a Google Maps con las coordenadas)
+- [ ] [test] Suite en verde y prueba en el celular
+
+Prompt:
+```text
+Sesión S6 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S6 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S5 fusionada. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Después: **S7**
+
+### S7 — Perfil, EcoPuntos y progreso · **Sonnet** · rama `s7-perfil` · ~50k · plugins: ninguno
+Se espera: la pestaña Perfil muestra los datos del usuario, su saldo de EcoPuntos, el historial de escaneos y el progreso por categoría; la cabecera muestra el saldo real. Cubre HU 4.1.1, 4.2.1 y progreso ambiental. Se comprueba con `e2e/perfil.spec.ts`: escanear dos productos y ver 20 puntos y 2 escaneos.
+- [ ] [test] Perfil y puntos — `src/perfil/*.test.tsx` contra `/perfil`, `/perfil/ecopuntos`, `/perfil/progreso`, `/perfil/historial` (vacío y con datos); `e2e/perfil.spec.ts`: registrar, escanear `QR-001` y `QR-002`, el perfil muestra 20 EcoPuntos. Verlas fallar
+- [ ] Ver mi perfil y mis EcoPuntos — `src/perfil/Perfil.tsx`: nombre, correo, saldo grande, historial con fecha y puntos
+- [ ] Ver mi progreso por categoría — barras por categoría con `escaneosPorCategoria` (colores de la categoría, accesible: etiqueta con número)
+- [ ] Saldo real en la cabecera — `AplicacionEcoQR.tsx` lee `/perfil/ecopuntos` y se refresca tras cada escaneo
+- [ ] [test] Suite en verde
+
+Prompt:
+```text
+Sesión S7 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S7 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S6 fusionada. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Después: **S8**
+
+### S8 — Lo que el panel de administrador necesita del backend · **Opus** · rama `s8-admin-api` · ~50k · plugins: ninguno
+Se espera: el backend ofrece listar categorías y productos y editar puntos de reciclaje, solo para el administrador, y una prueba recorre sola todas las rutas `/admin`. Se comprueba con `uv run pytest -q` en verde y redesplegando en Render.
+- [ ] [test] Permisos de todas las rutas de administrador, descubiertas solas — `backend/tests/funcionales/test_permisos_admin.py`: recorre `app.routes` con prefijo `/api/v1/admin` y exige 401 anónimo y 403 ciudadano (las que existen ya pasan; anotar cuántas rutas nuevas fallan al añadirlas a la lista esperada); pruebas de contrato de los nuevos métodos de repositorio en `tests/contrato/`. Verlas fallar
+- [ ] Listar categorías — `GET /api/v1/categorias` (público; el formulario de producto necesita `categoriaId`)
+- [ ] Listar productos para el panel — `GET /api/v1/admin/productos` con búsqueda por nombre o código; `obtenerTodos()` en el puerto y en memoria/SQL
+- [ ] Editar un punto de reciclaje — `PUT /api/v1/admin/puntos-reciclaje/{id}` (campos opcionales, como `ProductoActualizacion`); si cambia una tabla, migración `0002` y `test_migraciones_coinciden_con_los_modelos` en verde
+- [ ] [test] Suite completa en verde (memoria, SQLite y PostgreSQL con `ECOSCAN_URL_BD_PRUEBAS`), regenerar `frontend/src/api/openapi.json`, fusionar a develop y pedir a Eduardo `git push origin develop:main`; humo contra Render en verde
+
+Prompt:
+```text
+Sesión S8 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S8 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Backend en juanes/ecoscan/backend (FastAPI, uv, SQLAlchemy + Alembic); parte de develop. Plugins/MCP: ninguno.
+Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
+```
+Después: **S9**
+
+### S9 — Panel de administrador y cierre del frontend · **Sonnet** · rama `s9-admin-web` · ~75k · plugins: ninguno
+Se espera: entrando como `admin@ecoscan.co`, una pestaña Admin permite crear y editar productos (con su QR) e instrucciones, y crear y editar puntos de reciclaje; un producto creado ahí se escanea desde la app. Se comprueba con `e2e/admin.spec.ts` y la suite completa en verde contra local y la prueba de punta a punta en Render.
+- [ ] [test] Panel admin — `src/admin/*.test.tsx` (formularios: validación, 409 por QR repetido); `e2e/admin.spec.ts`: admin crea producto `QR-DEMO-1` con instrucción, ciudadano lo escanea y ve la ficha; la prueba transversal de S4 ya debe cubrir que el ciudadano no ve `/admin`. Verlas fallar
+- [ ] Gestionar productos — `src/admin/Productos.tsx`: lista con búsqueda, crear/editar (selector de categoría de `/categorias`), muestra el QR del código para imprimir
+- [ ] Gestionar instrucciones — dentro del producto: añadir y editar (disposición / preparación)
+- [ ] Gestionar puntos de reciclaje — `src/admin/Puntos.tsx`: lista, crear y editar; elegir la ubicación tocando el mapa (`GestorMapa`)
+- [ ] [test] Cierre: suite completa (`pnpm test`, `pnpm e2e`, backend `pytest`), revisión visual en 390 px y escritorio, despliegue en Render (`git push origin develop:main` por Eduardo) y recorrido completo en el celular: registro → escaneo → ficha → mapa → perfil; anotar URLs y guion de la demo en `docs/demo.md`
+
+Prompt:
+```text
+Sesión S9 de juanes/ecoscan/BACKLOG.md. Lee tu sección con `node ~/.claude/tablero/backlog.mjs arranque S9 juanes/ecoscan/BACKLOG.md` y trabaja solo esa sesión, casilla por casilla y con las pruebas primero (verlas fallar y anotar cuántas). Frontend en juanes/ecoscan/frontend; parte de develop con S8 fusionada. Plugins/MCP: ninguno (Chrome solo si hace falta revisar Render).
 Al terminar, o si recibes el aviso de contexto, ejecuta /relevo.
 ```
