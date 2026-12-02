@@ -97,3 +97,24 @@ button.secundario { background: transparent; color: var(--verde); border: 1px so
 .lista-puntos li { display: grid; gap: 0.1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--borde); border-radius: 0.6rem; }
 .escanear-otro { width: 100%; margin-top: 1rem; }
 button:disabled { opacity: 0.6; cursor: progress; }
+
+/* Mapa (S6) */
+.mapa { border-radius: 0.8rem; overflow: hidden; border: 1px solid var(--borde); }
+.lienzo-mapa { height: 50vh; min-height: 16rem; width: 100%; }
+.marcador span { display: block; width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--verde-fuerte); box-sizing: border-box; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
+.marcador-usuario span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #1e88e5; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 0 0 4px rgb(30 136 229 / 0.3); }
+.pantalla-mapa { display: grid; gap: 1rem; }
+.pantalla-mapa h1, .pantalla-mapa h2 { margin: 0; }
+.pantalla-mapa h2 { font-size: 1.15rem; }
+.cabecera-cercanos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.radios { display: flex; gap: 0.25rem; border: none; margin: 0; padding: 0; }
+.radios legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.radios label { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--texto); padding: 0.4rem 0.6rem; border: 1px solid var(--borde); border-radius: 999px; min-height: 2.75rem; box-sizing: border-box; }
+.radios label:has(input:checked) { background: var(--verde-suave); border-color: var(--verde); color: var(--verde-fuerte); font-weight: 600; }
+.radios input { min-height: 0; margin: 0; accent-color: var(--verde); }
+.lista-puntos .punto-cercano { display: grid; gap: 0.1rem; width: 100%; text-align: left; background: var(--superficie); color: var(--texto); font-weight: 400; border: 1px solid var(--borde); }
+.lista-puntos li:has(.punto-cercano) { padding: 0; border: none; }
+.encabezado-detalle { display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; }
+.cerrar { padding: 0.4rem 0.8rem; }
+.boton-enlace { display: block; text-align: center; background: var(--verde); color: var(--superficie); font-weight: 600; text-decoration: none; padding: 0.7rem; border-radius: 0.6rem; }
+.leyenda-mapa { list-style: none; margin: 0; padding: 0.5rem 0.75rem; display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; color: var(--texto-suave); background: var(--superficie); }

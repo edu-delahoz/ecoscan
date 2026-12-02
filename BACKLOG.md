@@ -3,7 +3,7 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. Sigue **S6**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (rama `s6-mapa`, sin fusionar; falta la prueba en el celular). Sigue **S7**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
 - Para retomar (2026-12-02): el escaneo ya funciona de punta a punta: desde Inicio se abre la cámara o se escribe el código, se ve la ficha del residuo con sus EcoPuntos y los puntos de reciclaje cercanos. Todo quedó en develop con las pruebas en verde, pero aún no se ha subido. Falta que Eduardo lo pruebe en el celular con los QR impresos de docs/qr-demo.pdf; después sigue el mapa de puntos de reciclaje.
 - Para retomar (2026-12-02): la app ya tiene su barra inferior de celular (Escanear, Mapa, Perfil), se puede instalar como app y está lista para publicarse en Render en cuanto Eduardo suba `develop` a `main`. Del escáner de QR solo están escritas las pruebas, que fallan porque aún no existe la pantalla; lo siguiente es construir el escáner, la ficha del residuo y los puntos cercanos hasta que pasen. Nada roto fuera de esas pruebas.
 - Para retomar (2026-12-02): ya existe la app web en la carpeta frontend: se puede crear cuenta, entrar y salir contra la API, y las pantallas privadas mandan al login. Por ahora es una página sencilla sin diseño; lo siguiente es darle la barra inferior de celular, hacerla instalable y publicarla en Render. No hay nada roto.
@@ -155,11 +155,19 @@ Después: **S6**
 
 ### S6 — Mapa de puntos de reciclaje · **Sonnet** · rama `s6-mapa` · ~60k · plugins: ninguno
 Se espera: la pestaña Mapa muestra los puntos de reciclaje de Medellín, centra en la ubicación del usuario, lista los cercanos y al tocar uno se ve su detalle (dirección, horario, materiales). Cubre HU 3.1.1, 3.1.2, 3.2.1. Se comprueba con `e2e/mapa.spec.ts` en verde.
-- [ ] [test] Mapa y detalle — `src/mapa/*.test.tsx`: con geolocalización simulada llama `/puntos-reciclaje/cercanos?latitud&longitud&radioKm`; sin permiso usa el centro de Medellín y lo avisa; tocar un marcador abre el detalle de `/puntos-reciclaje/{id}`; `e2e/mapa.spec.ts` con `geolocation` de Playwright. Verlas fallar
-- [ ] Ver los puntos en el mapa — `src/mapa/GestorMapa.tsx` con `react-leaflet` + teselas OpenStreetMap (atribución visible), marcadores con color por categoría
-- [ ] Puntos cercanos en lista — panel inferior con los más cercanos y distancia, filtro de radio (1/3/5 km)
-- [ ] Detalle del punto de reciclaje — `src/mapa/DetallePunto.tsx`: nombre, dirección, horarios, categorías aceptadas, botón «Cómo llegar» (enlace a Google Maps con las coordenadas)
-- [ ] [test] Suite en verde y prueba en el celular
+- [x] [test] Mapa y detalle — `src/mapa/*.test.tsx`: con geolocalización simulada llama `/puntos-reciclaje/cercanos?latitud&longitud&radioKm`; sin permiso usa el centro de Medellín y lo avisa; tocar un marcador abre el detalle de `/puntos-reciclaje/{id}`; `e2e/mapa.spec.ts` con `geolocation` de Playwright. Verlas fallar (rojo: `mapa.test.tsx` 6/6, `e2e/mapa.spec.ts` 2/2)
+- [x] Ver los puntos en el mapa — `src/mapa/GestorMapa.tsx` con `react-leaflet` + teselas OpenStreetMap (atribución visible), marcadores con color por categoría (color de la caneca; en franjas si recibe varias; leyenda bajo el mapa)
+- [x] Puntos cercanos en lista — panel inferior con los más cercanos y distancia, filtro de radio (1/3/5 km; 3 por defecto)
+- [x] Detalle del punto de reciclaje — `src/mapa/DetallePunto.tsx`: nombre, dirección, horarios, categorías aceptadas, botón «Cómo llegar» (enlace a Google Maps con las coordenadas)
+- [x] [test] Suite en verde (la prueba en el celular pasa a la casilla siguiente)
+- [ ] [revisión] Prueba en el celular: abrir Mapa, aceptar ubicación, ver los cercanos, tocar un marcador y «Cómo llegar» abre Google Maps — la hace Eduardo tras fusionar y subir (añadido en S6)
+
+Notas S6:
+- La API no expone las categorías: sus nombres y canecas están en `src/mapa/categorias.ts`, copiados de `datos_semilla.py` (ids 1–4). Si cambian las categorías semilla, actualizar ahí.
+- `obtenerUbicacion`/`CENTRO_MEDELLIN` se movieron a `src/mapa/ubicacion.ts`; `PuntosRecomendados` los importa de ahí.
+- El `h1` de la pestaña sigue siendo «Mapa»: `e2e/navegacion.spec.ts` y `permisos.spec.ts` exigen que coincida con el título de la ruta.
+
+Resultado: cumplido salvo la prueba en el celular (02-dic-2026, Sonnet, en el Mac). `mapa.test.tsx` 6/6 (rojo 6/6 antes), `e2e/mapa.spec.ts` 2/2 (rojo 2/2 antes), `pnpm test` 38/38, `pnpm e2e --reporter=line` 20/20, `pnpm lint` limpio, `pnpm build` ok; revisado a 390 px sin scroll horizontal. Archivos: `src/mapa/{GestorMapa,DetallePunto}.tsx`, `src/mapa/{ubicacion,categorias}.ts`, `src/pantallas/Mapa.tsx`, `src/escaneo/PuntosRecomendados.tsx`, `src/estilos.css`, `package.json` (`leaflet`, `react-leaflet`, `@types/leaflet`). Rama `s6-mapa` sin fusionar.
 
 Prompt:
 ```text
