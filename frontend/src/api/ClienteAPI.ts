@@ -37,7 +37,12 @@ export interface ResultadoEscaneo { estado: EstadoEscaneo; mensaje: string; fich
 export interface Perfil { id: number; nombre: string; correo: string; rol: Rol; fechaRegistro: string; ecoPuntos: number }
 export interface MovimientoPuntos { cantidad: number; motivo: string; productoId: number | null; fechaHora: string }
 export interface EcoPuntos { saldo: number; movimientos: MovimientoPuntos[] }
-export interface Progreso { tieneProgreso: boolean; mensaje: string | null; [dato: string]: unknown }
+export interface Progreso {
+  totalEscaneos: number; productosDistintos: number
+  /** Escaneos de productos registrados por nombre de categoría. */
+  escaneosPorCategoria: Record<string, number>
+  tieneProgreso: boolean; mensaje: string | null
+}
 export interface ConsultaHistorial { codigoLeido: string; productoId: number | null; fechaHora: string }
 
 // --- Tabla de endpoints (S4–S7) ---

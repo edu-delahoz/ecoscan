@@ -3,7 +3,7 @@
 Decisiones (01-dic-2026, con Eduardo): el curso no exige tecnologías; se elige lo más fácil de explicar y exponer.
 Backend Python/FastAPI · SQLAlchemy con **SQLite en local** y **PostgreSQL en Render** (el mismo código) · despliegue en **Render**.
 
-Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (rama `s6-mapa`, sin fusionar; falta la prueba en el celular). Sigue **S7**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
+Estado: 02-dic-2026, **S4b** hecha en código (`develop` fusionado y subido, `44024dd`; faltan el push a `main` + *Manual sync* en Render y la prueba en el celular, ambos de Eduardo). **S5/S5b hechas** (rama `s5-escaner` fusionada en `develop`): escáner, ficha y puntos recomendados; Vitest 32/32, e2e 18/18. Web publicada en Render (`ecoscan-web`) y probada en el celular por Eduardo. **S6 hecha** (fusionada en `develop` local, sin subir; falta la prueba en el celular). **S7 hecha** (rama `s7-perfil`, sin fusionar; falta la prueba en el celular). Sigue **S8**. API en https://ecoscan-api-bv4e.onrender.com (`/docs`), PostgreSQL de Render caduca el 01-ene-2027.
 - Para retomar (2026-12-02): la pestaña Mapa ya funciona: muestra los puntos de reciclaje de Medellín sobre OpenStreetMap, centra en la ubicación de la persona (o en el centro de Medellín si no da permiso), lista los cercanos con su distancia y un filtro de 1, 3 o 5 km, y al tocar un punto se ve su detalle con el botón «Cómo llegar». Todo está en su propia rama con las pruebas en verde, aún sin fusionar ni probar en el celular. Lo siguiente es la pantalla de perfil con los EcoPuntos y el progreso. Nada roto.
 - Para retomar (2026-12-02): el escaneo ya funciona de punta a punta: desde Inicio se abre la cámara o se escribe el código, se ve la ficha del residuo con sus EcoPuntos y los puntos de reciclaje cercanos. Todo quedó en develop con las pruebas en verde, pero aún no se ha subido. Falta que Eduardo lo pruebe en el celular con los QR impresos de docs/qr-demo.pdf; después sigue el mapa de puntos de reciclaje.
 - Para retomar (2026-12-02): la app ya tiene su barra inferior de celular (Escanear, Mapa, Perfil), se puede instalar como app y está lista para publicarse en Render en cuanto Eduardo suba `develop` a `main`. Del escáner de QR solo están escritas las pruebas, que fallan porque aún no existe la pantalla; lo siguiente es construir el escáner, la ficha del residuo y los puntos cercanos hasta que pasen. Nada roto fuera de esas pruebas.
@@ -179,11 +179,20 @@ Después: **S7**
 
 ### S7 — Perfil, EcoPuntos y progreso · **Sonnet** · rama `s7-perfil` · ~50k · plugins: ninguno
 Se espera: la pestaña Perfil muestra los datos del usuario, su saldo de EcoPuntos, el historial de escaneos y el progreso por categoría; la cabecera muestra el saldo real. Cubre HU 4.1.1, 4.2.1 y progreso ambiental. Se comprueba con `e2e/perfil.spec.ts`: escanear dos productos y ver 20 puntos y 2 escaneos.
-- [ ] [test] Perfil y puntos — `src/perfil/*.test.tsx` contra `/perfil`, `/perfil/ecopuntos`, `/perfil/progreso`, `/perfil/historial` (vacío y con datos); `e2e/perfil.spec.ts`: registrar, escanear `QR-001` y `QR-002`, el perfil muestra 20 EcoPuntos. Verlas fallar
-- [ ] Ver mi perfil y mis EcoPuntos — `src/perfil/Perfil.tsx`: nombre, correo, saldo grande, historial con fecha y puntos
-- [ ] Ver mi progreso por categoría — barras por categoría con `escaneosPorCategoria` (colores de la categoría, accesible: etiqueta con número)
-- [ ] Saldo real en la cabecera — `AplicacionEcoQR.tsx` lee `/perfil/ecopuntos` y se refresca tras cada escaneo
-- [ ] [test] Suite en verde
+- [x] [test] Perfil y puntos — `src/perfil/*.test.tsx` contra `/perfil`, `/perfil/ecopuntos`, `/perfil/progreso`, `/perfil/historial` (vacío y con datos); `e2e/perfil.spec.ts`: registrar, escanear `QR-001` y `QR-002`, el perfil muestra 20 EcoPuntos. Verlas fallar (rojo: `perfil.test.tsx` 7/7, `e2e/perfil.spec.ts` 2/2)
+- [x] Ver mi perfil y mis EcoPuntos — `src/perfil/Perfil.tsx`: nombre, correo, saldo grande, historial con fecha y puntos
+- [x] Ver mi progreso por categoría — barras por categoría con `escaneosPorCategoria` (colores de la categoría, accesible: etiqueta con número)
+- [x] Saldo real en la cabecera — `AplicacionEcoQR.tsx` lee `/perfil/ecopuntos` y se refresca tras cada escaneo
+- [x] [test] Suite en verde
+- [ ] [revisión] Prueba en el celular: escanear un producto, ver subir el saldo de la cabecera y abrir Perfil con historial y barras — la hace Eduardo tras fusionar y subir (añadido en S7)
+
+Notas S7:
+- El saldo de la cabecera vive en `src/perfil/saldo.tsx` (`ProveedorSaldo` dentro de `AplicacionEcoQR`, `useSaldo().refrescar()`); `useEscaneo` lo refresca cuando un escaneo da puntos. Fuera del proveedor `useSaldo` no hace nada.
+- Los puntos de cada fila del historial se cruzan con los movimientos por `productoId` + `fechaHora` (el backend usa la misma hora para la consulta y el movimiento, `fachada.py`). Si eso cambia, el historial mostrará «Sin puntos».
+- Las barras de progreso usan el color de la caneca buscando la categoría por nombre en `src/mapa/categorias.ts`.
+- Como la cabecera ahora pide `/perfil/ecopuntos`, `escaneo.test.tsx` y `sesion.test.tsx` cuentan solo las llamadas que simulan.
+
+Resultado: cumplido salvo la prueba en el celular (02-dic-2026, Sonnet, en el Mac). `perfil.test.tsx` 7/7 (rojo 7/7 antes), `e2e/perfil.spec.ts` 2/2 (rojo 2/2 antes), `pnpm test` 45/45, `pnpm e2e --reporter=line` 22/22, `pnpm lint` limpio, `pnpm build` ok; revisado a 390 px sin scroll horizontal. Archivos: `src/perfil/{Perfil,ProgresoCategorias}.tsx`, `src/perfil/saldo.tsx`, `src/pantallas/Perfil.tsx`, `src/AplicacionEcoQR.tsx`, `src/escaneo/useEscaneo.ts`, `src/api/ClienteAPI.ts` (tipo `Progreso`), `src/estilos.css`, pruebas. `develop` avanzado localmente con `s6-mapa` (sin subir); rama `s7-perfil` sin fusionar.
 
 Prompt:
 ```text

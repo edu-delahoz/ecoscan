@@ -56,7 +56,9 @@ describe('sesión', () => {
 
     await waitFor(() => expect(localStorage.getItem(CLAVE_TOKEN)).toBe(token))
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
-    expect(fetchFalso).toHaveBeenCalledTimes(2)
+    // Solo registro y sesión; la cabecera pide además el saldo (/perfil/ecopuntos).
+    const deAutenticacion = fetchFalso.mock.calls.filter(([url]) => String(url).includes('/auth/'))
+    expect(deAutenticacion).toHaveLength(2)
   })
 
   it('registro 409 muestra «correo ya registrado» y no guarda token', async () => {

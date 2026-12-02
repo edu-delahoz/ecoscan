@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { ProveedorSaldo, useSaldo } from './perfil/saldo'
 import { rutas } from './rutas'
 
 const pestanas = rutas.filter((r) => r.pestana)
@@ -14,11 +15,19 @@ const iconos: Record<string, ReactNode> = {
 /** Esqueleto de las pantallas privadas: cabecera con EcoPuntos, contenido y barra inferior de pestañas. */
 export function AplicacionEcoQR() {
   return (
+    <ProveedorSaldo>
+      <Esqueleto />
+    </ProveedorSaldo>
+  )
+}
+
+function Esqueleto() {
+  const { saldo } = useSaldo()
+  return (
     <div className="esqueleto">
       <header className="cabecera">
         <span className="marca">EcoScan</span>
-        {/* Saldo provisional: S7 lo lee de /perfil/ecopuntos. */}
-        <span className="saldo" aria-label="Saldo de EcoPuntos">0 EcoPuntos</span>
+        <span className="saldo" aria-label="Saldo de EcoPuntos">{saldo ?? '–'} EcoPuntos</span>
       </header>
       <div className="contenido">
         <Outlet />
